@@ -1,0 +1,143 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "MAX_MODEL_LEN": "262144",
+      "GPU_MEM_UTIL": "0.90",
+      "MAX_NUM_SEQS": "16"
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "server",
+      "args": {
+        "image": "docker.io/vllm/vllm-openai:qwen4@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286",
+        "gpu": true,
+        "entrypoint": [
+          "vllm",
+          "serve"
+        ],
+        "cmd": [
+          "/models/qwen4-35b-a3b-fp8",
+          "--served-model-name",
+          "qwen/qwen4-35b-a3b",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8000",
+          "--max-model-len",
+          "%%global.variables.MAX_MODEL_LEN%%",
+          "--gpu-memory-utilization",
+          "%%global.variables.GPU_MEM_UTIL%%",
+          "--max-num-seqs",
+          "%%global.variables.MAX_NUM_SEQS%%",
+          "--trust-remote-code",
+          "--enable-prefix-caching",
+          "--disable-flashinfer-autotune",
+          "--kv-cache-dtype",
+          "nvfp4",
+          "--attention-config.indexer_kv_dtype",
+          "fp8",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"index_share_for_mtp_iteration\":true}",
+          "--enable-auto-tool-choice",
+          "--tool-call-parser",
+          "qwen4",
+          "--reasoning-parser",
+          "qwen4"
+        ],
+        "env": {
+          "VLLM_LOGGING_LEVEL": "INFO",
+          "HF_HUB_OFFLINE": "1"
+        },
+        "restart_policy": {
+          "policy": "on-failure",
+          "restart_tries": 3
+        },
+        "expose": [
+          {
+            "port": 8000,
+            "type": "api",
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "target": "/models/qwen4-35b-a3b-fp8",
+            "repo": "Qwen/Qwen4-35B-A3B-FP8",
+            "files": [
+              "config.json",
+              "configuration.json",
+              "encoding_qwen4.py",
+              "generation_config.json",
+              "model-00001-of-00033.safetensors",
+              "model-00002-of-00033.safetensors",
+              "model-00003-of-00033.safetensors",
+              "model-00004-of-00033.safetensors",
+              "model-00005-of-00033.safetensors",
+              "model-00006-of-00033.safetensors",
+              "model-00007-of-00033.safetensors",
+              "model-00008-of-00033.safetensors",
+              "model-00009-of-00033.safetensors",
+              "model-00010-of-00033.safetensors",
+              "model-00011-of-00033.safetensors",
+              "model-00012-of-00033.safetensors",
+              "model-00013-of-00033.safetensors",
+              "model-00014-of-00033.safetensors",
+              "model-00015-of-00033.safetensors",
+              "model-00016-of-00033.safetensors",
+              "model-00017-of-00033.safetensors",
+              "model-00018-of-00033.safetensors",
+              "model-00019-of-00033.safetensors",
+              "model-00020-of-00033.safetensors",
+              "model-00021-of-00033.safetensors",
+              "model-00022-of-00033.safetensors",
+              "model-00023-of-00033.safetensors",
+              "model-00024-of-00033.safetensors",
+              "model-00025-of-00033.safetensors",
+              "model-00026-of-00033.safetensors",
+              "model-00027-of-00033.safetensors",
+              "model-00028-of-00033.safetensors",
+              "model-00029-of-00033.safetensors",
+              "model-00030-of-00033.safetensors",
+              "model-00031-of-00033.safetensors",
+              "model-00032-of-00033.safetensors",
+              "model-00033-of-00033.safetensors",
+              "model.safetensors.index.json",
+              "preprocessor_config.json",
+              "processing_qwen4.py",
+              "processor_config.json",
+              "qwen4_detector.py",
+              "tiktoken.model",
+              "tokenization_qwen4.py",
+              "tokenizer-compat/chat_template.jinja",
+              "tokenizer-compat/merges.txt",
+              "tokenizer-compat/tokenizer.json",
+              "tokenizer-compat/tokenizer_config.json",
+              "tokenizer-compat/vocab.json",
+              "tokenizer_config.json",
+              "video_preprocessor_config.json"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 80000
+    }
+  }
+}
