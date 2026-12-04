@@ -1,0 +1,49 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "MODEL": "qwen4:35b-a3b",
+      "CONTEXT_LENGTH": "131072"
+    }
+  },
+  "ops": [
+    {
+      "id": "server",
+      "type": "container/run",
+      "args": {
+        "gpu": true,
+        "image": "docker.io/ollama/ollama:0.40.21",
+        "env": {
+          "OLLAMA_CONTEXT_LENGTH": "%%global.variables.CONTEXT_LENGTH%%"
+        },
+        "expose": [
+          {
+            "port": 11434,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/api/tags",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "Ollama",
+            "model": "%%global.variables.MODEL%%"
+          }
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 46080
+    }
+  }
+}

@@ -23,6 +23,16 @@ Qwen3.8-27B is a 27-billion-parameter dense model, released in August 2026 under
 - **Context**: 32K tokens, 4 concurrent requests
 - **VRAM Required**: ~28 GB, for 32 GB GPUs such as the RTX 5090
 
+### Qwen4 35B A3B
+Qwen4-35B-A3B is a multimodal mixture-of-experts model, released in December 2026 under Apache 2.0: 35B parameters with about 3B active per token, which makes it fast for its size.
+
+- **Engine**: Ollama 0.40.21 or later, `qwen4:35b-a3b` (4-bit, 36.1 GB plus a 0.9 GB vision projector)
+- **Context**: 128K tokens, set by `CONTEXT_LENGTH`; the model supports 1M
+- **Modalities**: Text, Image
+- **VRAM Required**: ~42 GB, for 48 GB GPUs and up
+
+Earlier Ollama releases cannot load the `qwen4exp` architecture. `qwen4:latest` is currently the same file; the template names the size tag so a later re-tag of `latest` cannot change what it deploys.
+
 ### Qwen 3.8 27B · vLLM · 128K context
 - **Engine**: vLLM, the same AWQ 4-bit weights
 - **Context**: 128K tokens, 8 concurrent requests
@@ -44,4 +54,4 @@ curl https://your-deployment-url/v1/chat/completions \
   }'
 ```
 
-For the vLLM variants, use `"model": "qwen3.8-27b"`.
+For the vLLM variants, use `"model": "qwen3.8-27b"`; for Qwen4, `"model": "qwen4:35b-a3b"`.

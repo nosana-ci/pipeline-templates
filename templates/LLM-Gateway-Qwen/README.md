@@ -1,6 +1,6 @@
 # Managed Qwen inference
 
-Internal gateway template serving Qwen3.8-27B on vLLM. Client-manager injects the shared
+Internal gateway template serving Qwen3.8-27B and Qwen4-35B-A3B on vLLM. Client-manager injects the shared
 `VLLM_API_KEY` and creates a confidential INFINITE deployment only after an administrator
 enables a priced model on an approved market. Importing this template does not start a
 deployment.
@@ -42,6 +42,34 @@ below every 96 GB card it is meant to match.
 
 The image may be newer than the `vllm-openai` build a market pre-pulls, so the first
 start on a node includes the image download.
+
+## Qwen4 35B A3B
+
+Served from Qwen's official FP8 checkpoint as `qwen/qwen4-35b-a3b`, following vLLM's
+Qwen4-35B-A3B recipe.
+
+**Image.** Qwen4 support is not in a numbered vLLM release yet, only in the dedicated
+`vllm/vllm-openai:qwen4` build. That tag moves, so the template pins it by digest; move to a
+numbered release once one includes the model. The image is built on CUDA 13.2: its
+`NVIDIA_REQUIRE_CUDA` exempts driver branches 570, 580 and 590, so it starts on a 580
+driver and runs through CUDA minor-version compatibility.
+
+**Memory.** The checkpoint is 60 GB, of which 39.7 GB of weights sit on the GPU. The other
+20.5 GB is the N-gram embedding table, which vLLM keeps in host memory, so the node needs
+that much free system RAM on top of the usual. The KV cache is the model's native NVFP4,
+with an FP8 cache for the sparse-attention indexer; both are what the model was trained
+for, not a lossy override. On a 96 GB card that leaves about 46 GiB for cache at 0.90
+utilization, far more than one 262,144-token sequence needs.
+
+**Hardware.** NVFP4 KV and the FP8 weights need Hopper or Blackwell: H100, H200, B200 or
+the RTX Pro 6000. `vram_total_mb` is 80000 so an H100 qualifies, which also admits an A100
+80GB; deploy only to markets with one of the supported cards.
+
+**Flags.** `--trust-remote-code` loads the tokenizer and processor code shipped with the
+checkpoint, which is why the `.py` files are in the resource list. `qwen4` is both the tool
+call and the reasoning parser. `--speculative-config` uses the checkpoint's built-in
+multi-token-prediction head with three draft tokens. `--disable-flashinfer-autotune` skips
+a tuning pass at startup that the recipe turns off on Hopper and Blackwell.
 
 ## Qwen3 Embedding 0.6B
 

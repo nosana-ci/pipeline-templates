@@ -29,6 +29,12 @@
       "job_definition": "job-definition-27b-32k.json"
     },
     {
+      "id": "35b-a3b",
+      "name": "Qwen4 35B A3B",
+      "description": "Qwen4 35B-A3B mixture-of-experts via Ollama, 4-bit (37 GB), 128K context, Text + Image. For 48 GB GPUs and up.",
+      "job_definition": "job-definition-35b-a3b.json"
+    },
+    {
       "id": "27b-128k",
       "name": "Qwen 3.8 27B \u00b7 vLLM \u00b7 128K context",
       "description": "Qwen 3.8 27B dense via vLLM, AWQ 4-bit, 128K context, Text + Image. For 48 GB GPUs and up.",

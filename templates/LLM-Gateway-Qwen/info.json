@@ -19,6 +19,18 @@
         "op": "server",
         "port": 8000
       }
+    },
+    {
+      "id": "qwen4-35b-a3b-fp8",
+      "name": "Qwen4 35B A3B FP8",
+      "job_definition": "qwen4-35b-a3b-fp8.json",
+      "inference": {
+        "model": "qwen/qwen4-35b-a3b",
+        "context_length": 262144,
+        "max_output_tokens": 16384,
+        "op": "server",
+        "port": 8000
+      }
     }
   ]
 }
