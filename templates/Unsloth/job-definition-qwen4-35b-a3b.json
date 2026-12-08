@@ -1,0 +1,78 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "UNSLOTH_STUDIO_PASSWORD": "change-me-studio",
+      "JUPYTER_PASSWORD": "change-me-jupyter",
+      "UNSLOTH_SERVE_MODEL": "/models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "UNSLOTH_SERVE_CONTEXT": "32768"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 49152
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "unsloth",
+      "args": {
+        "image": "docker.io/unsloth/unsloth:v0.1.930-beta",
+        "gpu": true,
+        "expose": [
+          {
+            "port": 8000,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/api/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          },
+          {
+            "port": 8888,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/api",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ],
+        "env": {
+          "UNSLOTH_STUDIO_PASSWORD": "%%global.variables.UNSLOTH_STUDIO_PASSWORD%%",
+          "JUPYTER_PASSWORD": "%%global.variables.JUPYTER_PASSWORD%%",
+          "UNSLOTH_STUDIO_SHUTDOWN_STOP_TIMEOUT_S": "120",
+          "UNSLOTH_SERVE_MODEL": "%%global.variables.UNSLOTH_SERVE_MODEL%%",
+          "UNSLOTH_SERVE_CONTEXT": "%%global.variables.UNSLOTH_SERVE_CONTEXT%%"
+        },
+        "cmd": [
+          "/bin/bash",
+          "-c",
+          "python3 - <<'PY' &\nimport json, os, time, urllib.request as u\nB = \"http://127.0.0.1:\" + os.environ.get(\"UNSLOTH_STUDIO_PORT\", \"8000\")\ndef call(path, body=None, token=None, timeout=30):\n    h = {\"Content-Type\": \"application/json\"}\n    if token:\n        h[\"Authorization\"] = \"Bearer \" + token\n    data = json.dumps(body).encode() if body is not None else None\n    return json.load(u.urlopen(u.Request(B + path, data=data, headers=h), timeout=timeout))\ndef log(msg):\n    print(\"[nosana-loader] \" + msg, flush=True)\nwhile True:\n    try:\n        call(\"/api/health\"); break\n    except Exception:\n        time.sleep(3)\nbody = {\"model_path\": os.environ[\"UNSLOTH_SERVE_MODEL\"],\n        \"max_seq_length\": int(os.environ.get(\"UNSLOTH_SERVE_CONTEXT\") or 0)}\nif os.environ.get(\"UNSLOTH_SERVE_GGUF_VARIANT\"):\n    body[\"gguf_variant\"] = os.environ[\"UNSLOTH_SERVE_GGUF_VARIANT\"]\nfor attempt in range(1, 6):\n    try:\n        tok = call(\"/api/auth/login\", {\"username\": \"unsloth\",\n                   \"password\": os.environ.get(\"UNSLOTH_STUDIO_PASSWORD\", \"\")})[\"access_token\"]\n        log(\"loading %s (attempt %d), downloading weights first if needed\" % (body, attempt))\n        call(\"/api/inference/load\", body, tok, timeout=7200)\n        log(\"model loaded and serving on /v1: %s\" % body[\"model_path\"])\n        break\n    except Exception as e:\n        log(\"load failed: %s\" % (getattr(e, \"read\", lambda: b\"\")()[:300] or e))\n        time.sleep(20)\nelse:\n    log(\"giving up; load a model from the Unsloth Studio UI instead\")\nPY\nexec /usr/local/bin/unsloth-studio-launch"
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+            "revision": "main",
+            "files": [
+              "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+              "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf"
+            ],
+            "target": "/models/Qwen4-35B-A3B-GGUF"
+          }
+        ]
+      }
+    }
+  ]
+}
