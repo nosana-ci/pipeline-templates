@@ -29,7 +29,9 @@ These are among the most downloaded Unsloth GGUF models. Every variant is the fu
 
 ## Serving a model
 
-In the model variants, a small loader runs next to Studio. Once Studio answers, the loader signs in with `UNSLOTH_STUDIO_PASSWORD` and asks Studio to load the model. On first start Studio downloads the weights from Hugging Face, so the model is ready a few minutes after the endpoint comes online, depending on its size. The job logs show `[nosana-loader] model loaded and serving on /v1` when it is ready. Until then, `/v1/models` lists no loaded model.
+In the model variants, a small loader runs next to Studio. Once Studio answers, the loader signs in with `UNSLOTH_STUDIO_PASSWORD` and asks Studio to load the model. On first start Studio downloads the weights from Hugging Face, so the model is ready a few minutes after the endpoint comes online, depending on its size. The job logs show `[nosana-loader] model loaded and serving on /v1` when it is ready.
+
+First start on a host that has not run this template before is slow: the host pulls the Unsloth image (about 13 GB compressed) and the model files before the container starts, so the endpoint can take 30 minutes or more to come online with a 36 GB model. A host that already has both cached is online in about 5 minutes. Give the deployment a timeout well above the download time. Until then, `/v1/models` lists no loaded model.
 
 The model is set by global variables at the top of each variant's job definition:
 
