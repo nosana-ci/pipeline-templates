@@ -1,0 +1,81 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "server",
+      "args": {
+        "image": "docker.io/vllm/vllm-omni:v0.34.0",
+        "gpu": true,
+        "entrypoint": [
+          "vllm",
+          "serve"
+        ],
+        "cmd": [
+          "/models/qwen2.5-omni-3b",
+          "--omni",
+          "--served-model-name",
+          "Qwen/Qwen2.5-Omni-3B",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8091",
+          "--stage-overrides={\"0\": {\"devices\": \"0\", \"gpu_memory_utilization\": 0.6, \"max_model_len\": 16384}, \"1\": {\"devices\": \"0\", \"gpu_memory_utilization\": 0.2, \"max_model_len\": 8192, \"max_num_batched_tokens\": 8192}, \"2\": {\"devices\": \"0\", \"gpu_memory_utilization\": 0.12, \"max_num_batched_tokens\": 8192}}"
+        ],
+        "env": {
+          "VLLM_LOGGING_LEVEL": "INFO",
+          "HF_HUB_OFFLINE": "1"
+        },
+        "restart_policy": {
+          "policy": "on-failure",
+          "restart_tries": 3
+        },
+        "expose": [
+          {
+            "port": 8091,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "target": "/models/qwen2.5-omni-3b",
+            "repo": "Qwen/Qwen2.5-Omni-3B",
+            "files": [
+              "added_tokens.json",
+              "chat_template.json",
+              "config.json",
+              "generation_config.json",
+              "merges.txt",
+              "model-00001-of-00003.safetensors",
+              "model-00002-of-00003.safetensors",
+              "model-00003-of-00003.safetensors",
+              "model.safetensors.index.json",
+              "preprocessor_config.json",
+              "special_tokens_map.json",
+              "spk_dict.pt",
+              "tokenizer.json",
+              "tokenizer_config.json",
+              "vocab.json"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 22528
+    }
+  }
+}
