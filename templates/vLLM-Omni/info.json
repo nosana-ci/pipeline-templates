@@ -1,0 +1,25 @@
+{
+  "id": "vllm-omni",
+  "name": "vLLM-Omni",
+  "category": [
+    "New",
+    "API",
+    "LLM",
+    "vLLM"
+  ],
+  "icon": "https://raw.githubusercontent.com/vllm-project/vllm-omni/refs/heads/main/docs/source/logos/vllm-omni-logo.png",
+  "variants": [
+    {
+      "id": "qwen2.5-omni-3b",
+      "name": "Qwen2.5-Omni 3B",
+      "description": "Qwen2.5-Omni 3B on vLLM-Omni: text, image, audio and video in, text and speech out, 16K context. All three stages on one GPU. For 24 GB GPUs and up.",
+      "job_definition": "job-definition-qwen2.5-omni-3b.json"
+    },
+    {
+      "id": "qwen2.5-omni-7b",
+      "name": "Qwen2.5-Omni 7B",
+      "description": "Qwen2.5-Omni 7B on vLLM-Omni: text, image, audio and video in, text and speech out, 8K context. All three stages on one GPU. For 32 GB GPUs and up.",
+      "job_definition": "job-definition-qwen2.5-omni-7b.json"
+    }
+  ]
+}
