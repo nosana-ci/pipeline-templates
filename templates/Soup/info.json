@@ -1,0 +1,27 @@
+{
+  "id": "soup",
+  "name": "Soup",
+  "description": "Fine-tune LLMs from one YAML file with Soup: a browser dashboard for training runs, or train from a YAML and serve the result on an OpenAI-compatible API",
+  "category": [
+    "New",
+    "Web UI",
+    "API",
+    "LLM",
+    "LLM Fine-tuning"
+  ],
+  "icon": "https://raw.githubusercontent.com/MakazhanAlpamys/Soup/v0.78.0/soup.png",
+  "variants": [
+    {
+      "id": "ui",
+      "name": "Web UI",
+      "description": "Soup Web UI to start fine-tunes, watch live loss and browse runs, with an example config and dataset",
+      "job_definition": "job-definition.json"
+    },
+    {
+      "id": "train-serve",
+      "name": "Train and serve",
+      "description": "Fine-tune from the YAML in SOUP_CONFIG, then serve the model on an OpenAI-compatible API",
+      "job_definition": "job-definition-train-serve.json"
+    }
+  ]
+}

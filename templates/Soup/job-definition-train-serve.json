@@ -1,0 +1,50 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "SOUP_CONFIG": "base: Qwen/Qwen2.5-0.5B-Instruct\ntask: sft\n\ndata:\n  train: ./data/train.jsonl\n  format: alpaca\n  max_length: 512\n\ntraining:\n  epochs: 3\n  lr: 2e-4\n  batch_size: 4\n  quantization: 4bit\n  logging_steps: 1\n  lora:\n    r: 16\n    alpha: 32\n\noutput: ./output\n"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 8192
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "soup",
+      "args": {
+        "image": "ghcr.io/makazhanalpamys/soup:0.78.0",
+        "gpu": true,
+        "entrypoint": [
+          "/bin/sh",
+          "-c"
+        ],
+        "cmd": [
+          "if command -v nvidia-smi >/dev/null 2>&1 && ! python -c 'import sys, torch; sys.exit(0 if torch.cuda.is_available() else 1)' >/dev/null 2>&1; then echo '[nosana] the host driver is older than CUDA 13: installing PyTorch 2.14.1 for CUDA 12.6 (a few minutes)'; pip install --no-cache-dir -q torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126 || echo '[nosana] PyTorch install failed, training will run on the CPU'; fi; set -e; mkdir -p /workspace/data && cd /workspace && { [ -s data/train.jsonl ] || curl -fsSL --retry 3 -o data/train.jsonl https://raw.githubusercontent.com/MakazhanAlpamys/Soup/v0.78.0/examples/data/alpaca_tiny.jsonl || echo '[nosana] could not download the sample dataset'; } && printf '%s\\n' \"$SOUP_CONFIG\" > soup.yaml && echo '[nosana] wrote /workspace/soup.yaml' && OUT=$(python -c \"import yaml; print(yaml.safe_load(open('soup.yaml')).get('output') or './output')\") && echo \"[nosana] training, output in $OUT\" && soup train --config soup.yaml --yes && echo \"[nosana] training done, serving $OUT on port 8000\" && export SOUP_TOOL_AUTH_TOKEN=$(python -c 'import secrets; print(secrets.token_urlsafe(32))') && echo \"[nosana] token for the tool, feedback and adapter routes: $SOUP_TOOL_AUTH_TOKEN\" && exec soup serve --model \"$OUT\" --host 0.0.0.0 --port 8000"
+        ],
+        "expose": [
+          {
+            "port": 8000,
+            "type": "api",
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ],
+        "env": {
+          "SOUP_CONFIG": "%%global.variables.SOUP_CONFIG%%"
+        }
+      }
+    }
+  ]
+}
