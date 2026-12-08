@@ -1,0 +1,14 @@
+{
+  "id": "sglang",
+  "name": "SGLang",
+  "category": ["Official", "API", "LLM"],
+  "icon": "https://raw.githubusercontent.com/sgl-project/sglang/main/assets/logo_square.png",
+  "variants": [
+    {
+      "id": "qwen3.5-9b",
+      "name": "Qwen 3.5 9B",
+      "description": "Qwen 3.5 9B served by SGLang, BF16 (19 GB), 64K context, Text + Image, OpenAI-compatible API. For 32 GB GPUs and up.",
+      "job_definition": "job-definition-qwen3.5-9b.json"
+    }
+  ]
+}

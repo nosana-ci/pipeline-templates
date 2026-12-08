@@ -59,6 +59,7 @@ Read more about the [Nosana Builder Challenge](https://nosana.com/blog/nos_chall
 - [Pytorch Jupyter Notebook](/templates/Pytorch-jupyter-notebook/)
 - [Qwen Models](/templates/Qwen/)
 - [RStudio Server](/templates/Rstudio/)
+- [SGLang](/templates/SGLang/)
 - [Tensorflow Jupyter Notebook](/templates/Tensorflow-jupyter-notebook/)
 - [VSCode Server](/templates/VScode-server/)
 - [Whisper ASR UI](/templates/Whisper-ASR/)
