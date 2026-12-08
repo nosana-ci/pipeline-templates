@@ -1,0 +1,96 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "SERVED_MODEL_NAME": "qwen3.5-9b",
+      "CONTEXT_LENGTH": "65536",
+      "MEM_FRACTION_STATIC": "0.85",
+      "MAX_RUNNING_REQUESTS": "16"
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "server",
+      "args": {
+        "image": "docker.io/lmsysorg/sglang:v1.0.0-runtime",
+        "gpu": true,
+        "entrypoint": [
+          "python3",
+          "-m",
+          "sglang.launch_server"
+        ],
+        "cmd": [
+          "--model-path",
+          "/models/qwen3.5-9b",
+          "--served-model-name",
+          "%%global.variables.SERVED_MODEL_NAME%%",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "30000",
+          "--context-length",
+          "%%global.variables.CONTEXT_LENGTH%%",
+          "--mem-fraction-static",
+          "%%global.variables.MEM_FRACTION_STATIC%%",
+          "--max-running-requests",
+          "%%global.variables.MAX_RUNNING_REQUESTS%%",
+          "--reasoning-parser",
+          "qwen3",
+          "--tool-call-parser",
+          "qwen3_coder"
+        ],
+        "env": {
+          "HF_HUB_OFFLINE": "1"
+        },
+        "restart_policy": {
+          "policy": "on-failure",
+          "restart_tries": 3
+        },
+        "expose": [
+          {
+            "port": 30000,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "target": "/models/qwen3.5-9b",
+            "repo": "Qwen/Qwen3.5-9B",
+            "files": [
+              "chat_template.jinja",
+              "config.json",
+              "merges.txt",
+              "model.safetensors-00001-of-00004.safetensors",
+              "model.safetensors-00002-of-00004.safetensors",
+              "model.safetensors-00003-of-00004.safetensors",
+              "model.safetensors-00004-of-00004.safetensors",
+              "model.safetensors.index.json",
+              "preprocessor_config.json",
+              "tokenizer.json",
+              "tokenizer_config.json",
+              "video_preprocessor_config.json",
+              "vocab.json"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 30720
+    }
+  }
+}
