@@ -43,6 +43,7 @@ Read more about the [Nosana Builder Challenge](https://nosana.com/blog/nos_chall
 - [Clef](/templates/Clef/)
 - [ComfyUI Image Generation](/templates/ComfyUI/)
 - [Cosmos 3 Nano](/templates/Cosmos3-Nano/)
+- [DeepSeek V4 Flash](/templates/DeepSeek-V4-Flash/)
 - [Folding@Home](/templates/FoldingAtHome/)
 - [Gemma 4 Models](/templates/Gemma4/)
 - [GLM-4.7-Flash](/templates/GLM-47-flash/)

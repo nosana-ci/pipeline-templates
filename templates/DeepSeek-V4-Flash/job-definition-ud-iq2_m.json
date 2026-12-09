@@ -1,0 +1,69 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "MODEL_NAME": "deepseek-v4-flash",
+      "CONTEXT_LENGTH": "32768"
+    }
+  },
+  "ops": [
+    {
+      "id": "server",
+      "type": "container/run",
+      "args": {
+        "gpu": true,
+        "image": "ghcr.io/ggml-org/llama.cpp:server-cuda12-v1.1.1",
+        "cmd": [
+          "-m",
+          "/models/DeepSeek-V4-Flash-0731-GGUF/DeepSeek-V4-Flash-0731-UD-IQ2_M-00001-of-00003.gguf",
+          "--alias",
+          "%%global.variables.MODEL_NAME%%",
+          "--ctx-size",
+          "%%global.variables.CONTEXT_LENGTH%%",
+          "--temp",
+          "1.0",
+          "--top-p",
+          "1.0",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8080"
+        ],
+        "expose": [
+          {
+            "port": 8080,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "unsloth/DeepSeek-V4-Flash-0731-GGUF",
+            "revision": "main",
+            "files": [
+              "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00001-of-00003.gguf",
+              "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00002-of-00003.gguf",
+              "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00003-of-00003.gguf"
+            ],
+            "target": "/models/DeepSeek-V4-Flash-0731-GGUF"
+          }
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 96000
+    }
+  }
+}
