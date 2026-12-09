@@ -1,0 +1,14 @@
+{
+  "id": "deepseek-v4",
+  "name": "DeepSeek V4 Flash",
+  "category": ["Official", "API", "LLM", "New"],
+  "icon": "https://avatars.githubusercontent.com/u/148330874?v=4",
+  "variants": [
+    {
+      "id": "ud-iq2_m",
+      "name": "V4 Flash 0731 UD-IQ2_M",
+      "description": "DeepSeek V4 Flash 0731 (284B MoE, 13B active), Unsloth UD-IQ2_M GGUF (91 GB, 32K context, Text) on llama.cpp. For 96 GB GPUs.",
+      "job_definition": "job-definition-ud-iq2_m.json"
+    }
+  ]
+}
