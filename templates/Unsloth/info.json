@@ -37,7 +37,7 @@
     {
       "id": "gpt-oss-20b",
       "name": "GPT-OSS 20B",
-      "description": "Unsloth Studio serving GPT-OSS 20B (UD-Q4_K_XL, 12 GB, 32K context) on a 16 GB GPU",
+      "description": "Unsloth Studio serving GPT-OSS 20B (UD-Q4_K_XL, 12 GB, 32K context) on a 16 GB GPU, without JupyterLab",
       "job_definition": "job-definition-gpt-oss-20b.json"
     }
   ]

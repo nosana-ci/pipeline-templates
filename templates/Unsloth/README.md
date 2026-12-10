@@ -25,7 +25,7 @@
 | Gemma 4 26B A4B | [`unsloth/gemma-4-26B-A4B-it-GGUF`](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF) | UD-Q4_K_XL (17 GB) | 24 GB (3090, 4090) |
 | GPT-OSS 20B | [`unsloth/gpt-oss-20b-GGUF`](https://huggingface.co/unsloth/gpt-oss-20b-GGUF) | UD-Q4_K_XL (12 GB) | 16 GB (4080, 5080) |
 
-These are among the most downloaded Unsloth GGUF models. Every variant is the full Unsloth Studio and JupyterLab, so you can still chat, train and export in the browser. The model variants also load their model at start and serve it on Studio's OpenAI-compatible API, so the deployment works as a model server with no clicks.
+These are among the most downloaded Unsloth GGUF models. Every variant runs the full Unsloth Studio, so you can still chat, train and export in the browser, and all but GPT-OSS 20B also run JupyterLab. The GPT-OSS 20B variant starts Studio alone with `unsloth studio run`, which loads the model itself, and exposes only port 8000. The model variants also load their model at start and serve it on Studio's OpenAI-compatible API, so the deployment works as a model server with no clicks.
 
 ## Serving a model
 
