@@ -149,6 +149,8 @@ Nosana jobs have no persistent volume: models, datasets, checkpoints and chats l
 Tested with image `v0.1.930-beta`.
 
 - GPT-OSS 20B with `unsloth studio run` on an NVIDIA RTX 4080 (16 GB): the health check passes, Studio accepts the password from the job definition, and the model answers through `/v1/chat/completions`.
+- Gemma 4 26B A4B with `unsloth studio run` on an NVIDIA RTX 3090 (24 GB): online in about 3 minutes with the model already loaded (18 GB, all on the GPU, 32K context), and it answers through `/v1/chat/completions`. A wrong password and `/v1/*` without a login both return 401.
+- Studio (no model) with `unsloth studio` on an NVIDIA RTX 4080 (16 GB): online with no model loaded; `unsloth/Qwen3-0.6B-GGUF` (Q4_K_M) loaded through the API in 17 s and answered.
 - Earlier image entrypoint, with JupyterLab, on an NVIDIA RTX 3090 (24 GB): [explorer](https://explore.nosana.com/jobs/2uCDxb3bfAq7RXhSE3bEp1anc6TFPz7WJ4EzuKLSu3Vq). The results below are from that run.
 - Without a login, `/v1/*` returns 401.
 - Unsloth Studio chat: `unsloth/Qwen3-0.6B-GGUF` (Q4_K_M) loaded in 15 s and answered through `/v1/chat/completions`, both streaming and non-streaming.
