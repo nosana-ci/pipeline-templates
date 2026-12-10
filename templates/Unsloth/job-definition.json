@@ -3,8 +3,7 @@
   "type": "container",
   "global": {
     "variables": {
-      "UNSLOTH_STUDIO_PASSWORD": "change-me-studio",
-      "JUPYTER_PASSWORD": "change-me-jupyter"
+      "UNSLOTH_STUDIO_PASSWORD": "change-me-studio"
     }
   },
   "meta": {
@@ -32,25 +31,20 @@
                 "continuous": false
               }
             ]
-          },
-          {
-            "port": 8888,
-            "health_checks": [
-              {
-                "type": "http",
-                "path": "/api",
-                "method": "GET",
-                "expected_status": 200,
-                "continuous": false
-              }
-            ]
           }
         ],
         "env": {
           "UNSLOTH_STUDIO_PASSWORD": "%%global.variables.UNSLOTH_STUDIO_PASSWORD%%",
-          "JUPYTER_PASSWORD": "%%global.variables.JUPYTER_PASSWORD%%",
           "UNSLOTH_STUDIO_SHUTDOWN_STOP_TIMEOUT_S": "120"
-        }
+        },
+        "cmd": [
+          "unsloth",
+          "studio",
+          "-H",
+          "0.0.0.0",
+          "-p",
+          "8000"
+        ]
       }
     }
   ]
