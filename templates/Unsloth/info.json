@@ -1,0 +1,44 @@
+{
+  "id": "unsloth",
+  "name": "Unsloth Studio",
+  "description": "Fine-tune and run LLMs, vision, audio and diffusion models in the browser with Unsloth Studio",
+  "category": [
+    "New",
+    "Web UI",
+    "LLM",
+    "LLM Fine-tuning"
+  ],
+  "icon": "https://avatars.githubusercontent.com/u/150920049?s=200&v=4",
+  "variants": [
+    {
+      "id": "studio",
+      "name": "Studio (no model)",
+      "description": "Unsloth Studio for fine-tuning and chat; pick and load any model from the UI",
+      "job_definition": "job-definition.json"
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B A3B",
+      "description": "Unsloth Studio serving Qwen4 35B A3B (UD-Q4_K_XL, 36 GB, 32K context) on a 48 GB GPU",
+      "job_definition": "job-definition-qwen4-35b-a3b.json"
+    },
+    {
+      "id": "qwen3-8-27b",
+      "name": "Qwen3.8 27B",
+      "description": "Unsloth Studio serving Qwen3.8 27B (UD-Q4_K_XL, 17.7 GB, 32K context) on a 24 GB GPU",
+      "job_definition": "job-definition-qwen3-8-27b.json"
+    },
+    {
+      "id": "gemma-4-26b-a4b",
+      "name": "Gemma 4 26B A4B",
+      "description": "Unsloth Studio serving Gemma 4 26B A4B (UD-Q4_K_XL, 17 GB, 32K context) on a 24 GB GPU",
+      "job_definition": "job-definition-gemma-4-26b-a4b.json"
+    },
+    {
+      "id": "gpt-oss-20b",
+      "name": "GPT-OSS 20B",
+      "description": "Unsloth Studio serving GPT-OSS 20B (UD-Q4_K_XL, 12 GB, 32K context) on a 16 GB GPU",
+      "job_definition": "job-definition-gpt-oss-20b.json"
+    }
+  ]
+}
