@@ -1,5 +1,5 @@
 {
-  "id": "ubuntu-ssh",
+  "id": "ubuntu",
   "name": "Ubuntu",
   "description": "Ubuntu 24.04 LTS for interactive development with Nosana's built-in SSH access, available with or without the CUDA toolkit.",
   "category": [
