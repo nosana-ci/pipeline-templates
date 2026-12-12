@@ -60,7 +60,7 @@ Read more about the [Nosana Builder Challenge](https://nosana.com/blog/nos_chall
 - [Qwen Models](/templates/Qwen/)
 - [RStudio Server](/templates/Rstudio/)
 - [Tensorflow Jupyter Notebook](/templates/Tensorflow-jupyter-notebook/)
-- [Ubuntu SSH](/templates/Ubuntu-SSH/)
+- [Ubuntu](/templates/Ubuntu-SSH/)
 - [VSCode Server](/templates/VScode-server/)
 - [Whisper ASR UI](/templates/Whisper-ASR/)
 

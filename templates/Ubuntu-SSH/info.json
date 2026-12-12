@@ -1,9 +1,23 @@
 {
   "id": "ubuntu-ssh",
-  "name": "Ubuntu SSH",
-  "description": "A minimal Ubuntu 24.04 LTS environment for interactive development using Nosana's built-in SSH access.",
+  "name": "Ubuntu",
+  "description": "Ubuntu 24.04 LTS for interactive development with Nosana's built-in SSH access, available with or without the CUDA toolkit.",
   "category": [
     "New"
   ],
-  "icon": "https://assets.ubuntu.com/v1/29985a98-ubuntu-logo32.png"
+  "icon": "https://assets.ubuntu.com/v1/29985a98-ubuntu-logo32.png",
+  "variants": [
+    {
+      "id": "ubuntu",
+      "name": "Ubuntu 24.04 LTS",
+      "description": "Minimal official Ubuntu image without a CUDA toolkit.",
+      "job_definition": "job-definition.json"
+    },
+    {
+      "id": "cuda",
+      "name": "Ubuntu 24.04 LTS + CUDA 12.9.2",
+      "description": "NVIDIA CUDA development image with the CUDA toolkit, runtime libraries, headers, and nvcc compiler preinstalled.",
+      "job_definition": "job-definition-cuda.json"
+    }
+  ]
 }
