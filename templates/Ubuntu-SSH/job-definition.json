@@ -1,0 +1,22 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "meta": {
+    "trigger": "dashboard"
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "ubuntu",
+      "args": {
+        "image": "docker.io/library/ubuntu:24.04",
+        "cmd": [
+          "/bin/bash",
+          "-c",
+          "trap 'exit 0' TERM INT; sleep infinity & wait"
+        ],
+        "gpu": true
+      }
+    }
+  ]
+}
