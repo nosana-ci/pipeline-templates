@@ -1,9 +1,0 @@
-{
-  "id": "ubuntu-ssh",
-  "name": "Ubuntu SSH",
-  "description": "A minimal Ubuntu 24.04 LTS environment for interactive development using Nosana's built-in SSH access.",
-  "category": [
-    "New"
-  ],
-  "icon": "https://assets.ubuntu.com/v1/29985a98-ubuntu-logo32.png"
-}
