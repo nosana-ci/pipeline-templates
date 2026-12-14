@@ -10,7 +10,7 @@
 - **Port**: `8000` Unsloth Studio
 - **GPU**: NVIDIA Turing (RTX 20) through Blackwell (RTX 50, RTX PRO 6000, B200). The host needs driver 570.26 or newer.
 - **VRAM**: 16 GB is enough to QLoRA fine-tune models up to about 14B and to chat with small GGUF models. Use 24 GB (3090, 4090) for headroom, or 48 to 96 GB for 30B+ models and full fine-tuning.
-- **Boot time**: about 6 to 12 minutes on a host that has not pulled the image before. Almost all of it is the image download; the services are up within seconds once the container starts. The endpoints show "Service Initializing" until Studio answers its health check.
+- **Boot time**: about 3 minutes on a host that has the image and model cached, and 8 to 22 minutes on one that has to download them first. Almost all of it is the download; Studio is up and the model loaded within a minute once the container starts. The endpoints show "Service Initializing" until Studio answers its health check.
 
 ## Variants
 
@@ -35,7 +35,7 @@ The model variants run:
 
 Studio starts and loads the model given by `--model` with the context length given by `-c`. The GGUF files come from the job's `HF` resource, which Nosana downloads before the container starts.
 
-First start on a host that has not run this template before is slow: the host pulls the Unsloth image (about 13 GB compressed) and the model files before the container starts, so the endpoint can take 30 minutes or more to come online with a 36 GB model. A host that already has both cached is online in about 5 minutes. Give the deployment a timeout well above the download time. Until then, `/v1/models` lists no loaded model.
+First start on a host that has not run this template before is slow: the host pulls the Unsloth image (about 13 GB compressed) and the model files before the container starts, so the endpoint took 11 to 22 minutes to come online in our tests, and can take 30 minutes or more on a slow host. A host that already has both cached is online in about 3 minutes. Give the deployment a timeout well above the download time. Until then, `/v1/models` lists no loaded model.
 
 The model is set by global variables at the top of each variant's job definition:
 
@@ -146,15 +146,19 @@ Nosana jobs have no persistent volume: models, datasets, checkpoints and chats l
 
 ## Tested on Nosana
 
-Tested with image `v0.1.930-beta`.
+Every variant was deployed from its job definition as it is in this folder, with image `v0.1.930-beta`, in December 2026. On each one the health check passes, Studio accepts the password from the job definition, a wrong password and `/v1/*` without a login both return 401, and the Studio page loads.
 
-- GPT-OSS 20B with `unsloth studio run` on an NVIDIA RTX 4080 (16 GB): the health check passes, Studio accepts the password from the job definition, and the model answers through `/v1/chat/completions`.
-- Gemma 4 26B A4B with `unsloth studio run` on an NVIDIA RTX 3090 (24 GB): online in about 3 minutes with the model already loaded (18 GB, all on the GPU, 32K context), and it answers through `/v1/chat/completions`. A wrong password and `/v1/*` without a login both return 401.
-- Studio (no model) with `unsloth studio` on an NVIDIA RTX 4080 (16 GB): online with no model loaded; `unsloth/Qwen3-0.6B-GGUF` (Q4_K_M) loaded through the API in 17 s and answered.
-- Earlier image entrypoint, with JupyterLab, on an NVIDIA RTX 3090 (24 GB): [explorer](https://explore.nosana.com/jobs/2uCDxb3bfAq7RXhSE3bEp1anc6TFPz7WJ4EzuKLSu3Vq). The results below are from that run.
-- Without a login, `/v1/*` returns 401.
-- Unsloth Studio chat: `unsloth/Qwen3-0.6B-GGUF` (Q4_K_M) loaded in 15 s and answered through `/v1/chat/completions`, both streaming and non-streaming.
-- Unsloth Studio training: a 20-step LoRA run on `unsloth/Qwen3-0.6B-unsloth-bnb-4bit` with an Alpaca dataset slice completed in about 2 minutes.
+| Variant | GPU | Online after | Result |
+| --- | --- | --- | --- |
+| Studio (no model) | RTX 4080 (16 GB) | 8 min | No model loaded at start; `unsloth/Qwen3-0.6B-GGUF` (Q4_K_M) loaded through the API in 17 s and answered |
+| Qwen4 35B A3B | RTX A6000 (48 GB) | 11 min | Loaded at start with 32K context; 26 GB on the GPU, 11 GB in system RAM; about 105 tokens/s |
+| Qwen3.8 27B | RTX 3090 (24 GB) | 22 min | Loaded at start with 32K context; 19 GB, all on the GPU; about 66 tokens/s |
+| Gemma 4 26B A4B | RTX 3090 (24 GB) | 3 min | Loaded at start with 32K context; 18 GB, all on the GPU |
+| GPT-OSS 20B | RTX A4000 (16 GB) | 17 min | Loaded at start with 32K context; 12 GB, all on the GPU; about 83 tokens/s |
+
+"Online after" includes the image and model download, so it depends mostly on whether the host had them cached. Speeds are single-request generation through `/v1/chat/completions`.
+
+Training was tested on an earlier version of this template ([explorer](https://explore.nosana.com/jobs/2uCDxb3bfAq7RXhSE3bEp1anc6TFPz7WJ4EzuKLSu3Vq), RTX 3090): a 20-step LoRA run on `unsloth/Qwen3-0.6B-unsloth-bnb-4bit` with an Alpaca dataset slice completed in Studio in about 2 minutes.
 
 ## Links
 
