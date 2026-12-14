@@ -1,0 +1,71 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "UNSLOTH_STUDIO_PASSWORD": "change-me-studio",
+      "UNSLOTH_SERVE_MODEL": "/models/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+      "UNSLOTH_SERVE_CONTEXT": "32768"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 24576
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "unsloth",
+      "args": {
+        "image": "docker.io/unsloth/unsloth:v0.1.930-beta",
+        "gpu": true,
+        "expose": [
+          {
+            "port": 8000,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/api/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ],
+        "env": {
+          "UNSLOTH_STUDIO_PASSWORD": "%%global.variables.UNSLOTH_STUDIO_PASSWORD%%",
+          "UNSLOTH_STUDIO_SHUTDOWN_STOP_TIMEOUT_S": "120",
+          "UNSLOTH_SERVE_MODEL": "%%global.variables.UNSLOTH_SERVE_MODEL%%",
+          "UNSLOTH_SERVE_CONTEXT": "%%global.variables.UNSLOTH_SERVE_CONTEXT%%"
+        },
+        "cmd": [
+          "unsloth",
+          "studio",
+          "run",
+          "--model",
+          "%%global.variables.UNSLOTH_SERVE_MODEL%%",
+          "-H",
+          "0.0.0.0",
+          "-p",
+          "8000",
+          "-c",
+          "%%global.variables.UNSLOTH_SERVE_CONTEXT%%"
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+            "revision": "main",
+            "files": [
+              "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
+            ],
+            "target": "/models/gemma-4-26B-A4B-it-GGUF"
+          }
+        ]
+      }
+    }
+  ]
+}

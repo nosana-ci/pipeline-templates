@@ -61,6 +61,7 @@ Read more about the [Nosana Builder Challenge](https://nosana.com/blog/nos_chall
 - [RStudio Server](/templates/Rstudio/)
 - [Tensorflow Jupyter Notebook](/templates/Tensorflow-jupyter-notebook/)
 - [Ubuntu](/templates/ubuntu/)
+- [Unsloth Studio](/templates/Unsloth/)
 - [VSCode Server](/templates/VScode-server/)
 - [Whisper ASR UI](/templates/Whisper-ASR/)
 
