@@ -17,6 +17,7 @@
 | Variant | Model loaded at start | Quant (size) | GPU |
 | --- | --- | --- | --- |
 | Studio (no model) | none, pick one in the UI | | 16 GB+ |
+| DeepSeek V4 Flash | [`unsloth/DeepSeek-V4-Flash-0731-GGUF`](https://huggingface.co/unsloth/DeepSeek-V4-Flash-0731-GGUF) | UD-IQ2_M (91 GB) | 96 GB (RTX PRO 6000) |
 | Qwen4 35B A3B | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | UD-Q4_K_XL (36 GB) | 48 GB (A6000, A40) or larger |
 | Qwen3.8 27B | [`unsloth/Qwen3.8-27B-GGUF`](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) | UD-Q4_K_XL (17.7 GB) | 24 GB (3090, 4090) |
 | Gemma 4 26B A4B | [`unsloth/gemma-4-26B-A4B-it-GGUF`](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF) | UD-Q4_K_XL (17 GB) | 24 GB (3090, 4090) |

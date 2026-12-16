@@ -18,6 +18,12 @@
       "job_definition": "job-definition.json"
     },
     {
+      "id": "deepseek-v4-flash",
+      "name": "DeepSeek V4 Flash",
+      "description": "Unsloth Studio serving DeepSeek V4 Flash 0731 (284B MoE, 13B active; UD-IQ2_M, 91 GB, 32K context) on a 96 GB GPU",
+      "job_definition": "job-definition-deepseek-v4-flash.json"
+    },
+    {
       "id": "qwen4-35b-a3b",
       "name": "Qwen4 35B A3B",
       "description": "Unsloth Studio serving Qwen4 35B A3B (UD-Q4_K_XL, 36 GB, 32K context) on a 48 GB GPU",
