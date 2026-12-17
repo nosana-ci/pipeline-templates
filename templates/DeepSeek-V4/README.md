@@ -11,7 +11,32 @@ DeepSeek V4 Flash served by [llama.cpp](https://github.com/ggml-org/llama.cpp) `
 - **Context**: 32,768 tokens by default
 - **Image**: `ghcr.io/ggml-org/llama.cpp:server-cuda`, pinned by digest
 
-Nosana downloads the GGUF files before the container starts. On a host without them cached this takes a while: expect the deployment to need well over an hour before the health check passes.
+Nosana downloads the GGUF files before the container starts. On a host without them cached this takes a while: expect the deployment to need well over an hour before the health check passes. On a host that has them cached it is online in about 2 minutes.
+
+## Performance
+
+Measured on an NVIDIA RTX Pro 6000 (96 GB) with llama.cpp build b13409 and the default settings above (32K context, 4 parallel slots), through the Nosana endpoint.
+
+**Single request**: about 72.6 tokens/s output, first token after about 1.1 s.
+
+| Prompt tokens | Prompt processing | Time to first token | Output speed |
+| --- | --- | --- | --- |
+| 476 | 1,780 tok/s | 1.3 s | 70.5 tok/s |
+| 1,865 | 2,159 tok/s | 2.0 s | 70.4 tok/s |
+| 7,423 | 2,395 tok/s | 4.6 s | 68.3 tok/s |
+| 14,834 | 2,373 tok/s | 7.9 s | 68.0 tok/s |
+| 27,802 | 2,191 tok/s | 16.1 s | 68.5 tok/s |
+
+| Concurrent requests | Total output | Output per request | Slowest first token |
+| --- | --- | --- | --- |
+| 1 | 56 tok/s | 73.5 tok/s | 1.1 s |
+| 2 | 93 tok/s | 63.2 tok/s | 1.4 s |
+| 4 | 161 tok/s | 50.3 tok/s | 1.3 s |
+| 8 | 175 tok/s | 50.1 tok/s | 6.8 s |
+
+The server has 4 slots, so beyond 4 concurrent requests the extra ones wait for a free slot: total throughput levels off and their first token arrives later.
+
+The model reasons before it answers, so even short questions use some tokens: "17 × 23" took 33 output tokens to answer 391.
 
 ## Settings
 
