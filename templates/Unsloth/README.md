@@ -152,6 +152,7 @@ Every variant was deployed from its job definition as it is in this folder, with
 | Variant | GPU | Online after | Result |
 | --- | --- | --- | --- |
 | Studio (no model) | RTX 4080 (16 GB) | 8 min | No model loaded at start; `unsloth/Qwen3-0.6B-GGUF` (Q4_K_M) loaded through the API in 17 s and answered |
+| DeepSeek V4 Flash | RTX PRO 6000 (96 GB) | not recorded | Loaded at start with 32K context (Studio reports up to 60K fits in VRAM); about 61 tokens/s |
 | Qwen4 35B A3B | RTX A6000 (48 GB) | 11 min | Loaded at start with 32K context; 26 GB on the GPU, 11 GB in system RAM; about 105 tokens/s |
 | Qwen3.8 27B | RTX 3090 (24 GB) | 22 min | Loaded at start with 32K context; 19 GB, all on the GPU; about 66 tokens/s |
 | Gemma 4 26B A4B | RTX 3090 (24 GB) | 3 min | Loaded at start with 32K context; 18 GB, all on the GPU |
