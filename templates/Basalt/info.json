@@ -53,6 +53,12 @@
       "job_definition": "job-definition-gemma-4-12b.json"
     },
     {
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano (Preview)",
+      "description": "Mistral 5 Nano Preview, 95B A7B (MXFP4, 59 GB, 128K context, 4 parallel slots, images) on an RTX 5090, experts spilling to system RAM",
+      "job_definition": "job-definition-mistral-5-nano.json"
+    },
+    {
       "id": "deepseek-v4-1-flash",
       "name": "DeepSeek V4.1 Flash",
       "description": "DeepSeek V4.1 Flash 1214 (UD-IQ1_M, 260 GB, 256K context, 4 parallel slots, images) on an RTX PRO 6000, experts spilling to system RAM",
