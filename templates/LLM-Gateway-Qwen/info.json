@@ -2,11 +2,7 @@
   "id": "gateway-qwen",
   "name": "Managed Qwen inference",
   "icon": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Qwen_logo.svg/3840px-Qwen_logo.svg.png",
-  "category": [
-    "LLM Gateway",
-    "vLLM",
-    "LLM"
-  ],
+  "category": ["LLM Gateway", "vLLM", "LLM"],
   "variants": [
     {
       "id": "27b-awq",
@@ -18,6 +14,18 @@
         "max_output_tokens": 16384,
         "op": "server",
         "port": 8000
+      }
+    },
+    {
+      "id": "qwen4-35b-a3b-basalt",
+      "name": "Qwen4 35B A3B Basalt",
+      "job_definition": "qwen4-35b-a3b-basalt.json",
+      "inference": {
+        "model": "qwen/qwen4-35b-a3b",
+        "context_length": 131072,
+        "max_output_tokens": 16384,
+        "op": "server",
+        "port": 8080
       }
     },
     {

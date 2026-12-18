@@ -1,6 +1,7 @@
 # Managed Qwen inference
 
-Internal gateway template serving Qwen3.8-27B and Qwen4-35B-A3B on vLLM. Client-manager injects the shared
+Internal gateway template serving Qwen3.8-27B and Qwen4-35B-A3B on vLLM, and Qwen4-35B-A3B on
+Basalt for RTX 5090 markets. Client-manager injects the shared
 `VLLM_API_KEY` and creates a confidential INFINITE deployment only after an administrator
 enables a priced model on an approved market. Importing this template does not start a
 deployment.
@@ -70,6 +71,33 @@ checkpoint, which is why the `.py` files are in the resource list. `qwen4` is bo
 call and the reasoning parser. `--speculative-config` uses the checkpoint's built-in
 multi-token-prediction head with three draft tokens. `--disable-flashinfer-autotune` skips
 a tuning pass at startup that the recipe turns off on Hopper and Blackwell.
+
+## Qwen4 35B A3B Basalt
+
+The same model as `qwen/qwen4-35b-a3b`, served by [Basalt](../Basalt/) from its NVFP4 pack
+(`jesdga/Qwen4-35B-A3B-Basalt`, 34 GB) so that it fits a 32 GB RTX 5090. The job is the public
+Basalt template's Qwen4 variant with three changes for the gateway: the op is `server`, the alias
+is the catalog's model name, and the API key is required.
+
+**Hardware.** Basalt runs **only on Blackwell sm_120**: RTX 5090 or RTX PRO 6000, driver R580 or
+newer. `vram_total_mb` is 30720, which A6000, L40S, A100 and H100 cards also meet, and Basalt
+will not start on any of them. Enable this variant only on 5090 or Pro 6000 markets.
+
+**API key.** vLLM reads `VLLM_API_KEY` from the environment by itself; Basalt does not, and takes
+its key only as a command-line flag. The entrypoint is therefore a one-line `/bin/sh` wrapper that
+runs the image's `/opt/basalt/bin/basalt` with the flags in `cmd` plus `--api-key "$VLLM_API_KEY"`.
+If the variable is unset or empty, the wrapper exits before Basalt starts, so the server never
+comes up without a key. `/health` stays open for the health check; `/v1/*` needs the key.
+
+**Port.** Basalt serves on 8080, not 8000 like the vLLM variants; the catalog entry says so.
+
+**Capacity.** `MAX_RUNNING` is 4, not vLLM's 16: four requests run at once and the rest queue.
+Each can still use the whole 131,072-token context; the KV cache is int8 (about 11.8 KB a
+token) and grows with the conversations. On a 5090 one request decodes at about 370 to 420
+tokens/s and four together at about 800 tokens/s in total.
+
+**Boot.** The 34 GB pack takes about 8 to 10 minutes to download on an uncached host, then
+loads in under a minute. `--health-loading 503` keeps `/health` at 503 until then.
 
 ## Qwen3 Embedding 0.6B
 
