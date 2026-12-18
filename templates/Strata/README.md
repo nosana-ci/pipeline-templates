@@ -17,7 +17,7 @@
 
 ### Tested on Nosana
 
-Qwen4 35B A3B Balanced on an RTX 3090, 2026-12-17: first boot on an uncached host took about 16 minutes (image pull, model download and preparation), after which `/health` reported the model loaded with a 131,072-token context and images on. Decode ran at 64 tok/s for a single request, with the drafter accepting about half its guesses. Chat completions, image input and the Anthropic `/v1/messages` endpoint all answered; requests without the key got 401.
+Qwen4 35B A3B Balanced on an RTX 3090, 2026-12-17: first boot on an uncached host took about 16 minutes (image pull, model download and preparation), after which `/health` reported the model loaded with a 131,072-token context and images on. Decode ran at 64 tok/s for a single request, with the drafter accepting about half its guesses. Chat completions, image input and the Anthropic `/v1/messages` endpoint all answered; requests without the key got 401. Job: [8q6naUKKmpUPGqKeeHuCKN5eUWT7imdtVCTD2JVDmQCB](https://explore.nosana.com/jobs/8q6naUKKmpUPGqKeeHuCKN5eUWT7imdtVCTD2JVDmQCB).
 
 ## The API key
 
