@@ -1,0 +1,15 @@
+{
+  "id": "deepseek-v4",
+  "name": "DeepSeek V4 Flash",
+  "description": "DeepSeek V4 Flash served by llama.cpp with an OpenAI-compatible API",
+  "category": ["New", "API", "LLM"],
+  "icon": "https://avatars.githubusercontent.com/u/148330874?s=200&v=4",
+  "variants": [
+    {
+      "id": "llamacpp-iq2m",
+      "name": "Flash UD-IQ2_M (llama.cpp)",
+      "description": "Unsloth UD-IQ2_M GGUF (91 GB) on llama.cpp, 32K context, 96 GB+ VRAM",
+      "job_definition": "job-definition-llamacpp-iq2m.json"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "LLAMA_API_KEY": "change-me-deepseek",
+      "CONTEXT_SIZE": "32768"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 96000
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "llama-server",
+      "args": {
+        "image": "ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:bd2da299042a1d169a7ca237a2a87b99473ee18829c44900518c62cdcde19772",
+        "gpu": true,
+        "expose": [
+          {
+            "port": 8080,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ],
+        "cmd": [
+          "--model",
+          "/models/DeepSeek-V4-Flash-0731-UD-IQ2_M-00001-of-00003.gguf",
+          "--alias",
+          "deepseek-v4-flash",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8080",
+          "--api-key",
+          "%%global.variables.LLAMA_API_KEY%%",
+          "--ctx-size",
+          "%%global.variables.CONTEXT_SIZE%%",
+          "--n-gpu-layers",
+          "99",
+          "--jinja",
+          "--temp",
+          "1.0",
+          "--top-p",
+          "1.0",
+          "--min-p",
+          "0.01"
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "unsloth/DeepSeek-V4-Flash-0731-GGUF",
+            "revision": "main",
+            "files": [
+              "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00001-of-00003.gguf",
+              "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00002-of-00003.gguf",
+              "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00003-of-00003.gguf"
+            ],
+            "target": "/models"
+          }
+        ]
+      }
+    }
+  ]
+}
