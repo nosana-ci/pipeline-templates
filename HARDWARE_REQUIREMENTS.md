@@ -60,6 +60,27 @@ filter and recommend GPU models. Older definitions may use `required_vram`
 in GB. When migrating, replace `"required_vram": 8` with
 `"vram_total_mb": 8192`. Use only one of these keys.
 
+## Look up metric names
+
+Open the [requirements API](https://dashboard.k8s.prd.nosana.com/api/reservations/requirements)
+in a browser or run this command with `curl` and `jq` to list the metric names.
+The GET request needs no API key.
+
+```sh
+curl -fsS 'https://dashboard.k8s.prd.nosana.com/api/reservations/requirements' \
+  | jq -r '.metrics[].key'
+```
+
+To inspect specific metrics, pass a comma-separated list in `?metrics=`.
+For example, [look up disk and RAM](https://dashboard.k8s.prd.nosana.com/api/reservations/requirements?metrics=disk_gb,ram_gb).
+Each entry has a `key` to copy, a value `type` and a `match` rule. For
+`disk_gb`, the rule is `minimum`, so a value of `50` also matches hosts
+with more than 50 GB free.
+
+The API lists more metrics than the dashboard reads from template metadata.
+Use the [supported fields](#supported-fields) above when setting
+`meta.system_requirements`.
+
 ## Verify before submitting
 
 1. From the repository root, run `npm ci`, `npm run validate` and `npm test`.
