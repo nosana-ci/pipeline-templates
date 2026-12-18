@@ -1,0 +1,79 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "MODEL_ALIAS": "qwen3-6-35b-a3b",
+      "MAX_CONTEXT": "131072",
+      "MAX_RUNNING": "4",
+      "KV_CACHE": "int8"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 30720
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "basalt",
+      "args": {
+        "image": "docker.io/iphands/basalt-blackwell:cu1343-sm120-bb70ebe",
+        "gpu": true,
+        "cmd": [
+          "serve",
+          "--model",
+          "/models/Qwen3.6-35B-A3B-NVFP4.basalt",
+          "--alias",
+          "%%global.variables.MODEL_ALIAS%%",
+          "--kv",
+          "%%global.variables.KV_CACHE%%",
+          "--max-context",
+          "%%global.variables.MAX_CONTEXT%%",
+          "--max-running",
+          "%%global.variables.MAX_RUNNING%%",
+          "--vision",
+          "dynamic",
+          "--fit-max-tokens",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8080",
+          "--allowed-host",
+          "*",
+          "--health-loading",
+          "503"
+        ],
+        "env": {
+          "NVIDIA_DRIVER_CAPABILITIES": "compute,utility,video"
+        },
+        "expose": [
+          {
+            "port": 8080,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "jesdga/Qwen3.6-35B-A3B-Basalt",
+            "files": [
+              "Qwen3.6-35B-A3B-NVFP4.basalt"
+            ],
+            "target": "/models"
+          }
+        ]
+      }
+    }
+  ]
+}

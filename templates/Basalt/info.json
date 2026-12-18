@@ -1,0 +1,62 @@
+{
+  "id": "basalt",
+  "name": "Basalt",
+  "description": "Fast LLM inference engine for NVIDIA Blackwell (RTX 5090, RTX PRO 6000) with OpenAI and Anthropic compatible APIs, drafting and image input",
+  "category": [
+    "New",
+    "LLM",
+    "API",
+    "Web UI"
+  ],
+  "icon": "https://raw.githubusercontent.com/jesdga95/basalt/main/assets/basalt-mark.svg",
+  "variants": [
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B A3B",
+      "description": "Qwen4 35B A3B (NVFP4, 34 GB, 128K context, 4 parallel slots, images and video) on an RTX 5090",
+      "job_definition": "job-definition-qwen4-35b-a3b.json"
+    },
+    {
+      "id": "qwen3-8-27b",
+      "name": "Qwen3.8 27B",
+      "description": "Qwen3.8 27B dense (NVFP4, 21 GB, 128K context, 4 parallel slots, images and video) on an RTX 5090",
+      "job_definition": "job-definition-qwen3-8-27b.json"
+    },
+    {
+      "id": "qwen3-6-35b-a3b",
+      "name": "Qwen3.6 35B A3B",
+      "description": "Qwen3.6 35B A3B (NVFP4, 23 GB, 128K context, 4 parallel slots, images and video) on an RTX 5090",
+      "job_definition": "job-definition-qwen3-6-35b-a3b.json"
+    },
+    {
+      "id": "inkling-2-mini",
+      "name": "Inkling 2 Mini",
+      "description": "Inkling 2 Mini (NVFP4, 20 GB, 128K context, images) on an RTX 5090",
+      "job_definition": "job-definition-inkling-2-mini.json"
+    },
+    {
+      "id": "gemma-4-26b-a4b",
+      "name": "Gemma 4 26B A4B",
+      "description": "Gemma 4 26B A4B (NVFP4, 18 GB, 128K context, images) on an RTX 5090",
+      "job_definition": "job-definition-gemma-4-26b-a4b.json"
+    },
+    {
+      "id": "gemma-4-31b",
+      "name": "Gemma 4 31B",
+      "description": "Gemma 4 31B dense (NVFP4, 26 GB, 128K context, images) on an RTX 5090",
+      "job_definition": "job-definition-gemma-4-31b.json"
+    },
+    {
+      "id": "gemma-4-12b",
+      "name": "Gemma 4 12B",
+      "description": "Gemma 4 12B dense (FP8, 14 GB, 128K context, text only) on an RTX 5090",
+      "job_definition": "job-definition-gemma-4-12b.json"
+    },
+    {
+      "id": "deepseek-v4-1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "description": "DeepSeek V4.1 Flash 1214 (UD-IQ1_M, 260 GB, 256K context, 4 parallel slots, images) on an RTX PRO 6000, experts spilling to system RAM",
+      "job_definition": "job-definition-deepseek-v4-1-flash.json"
+    }
+  ]
+}
