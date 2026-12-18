@@ -81,6 +81,25 @@ The API lists more metrics than the dashboard reads from template metadata.
 Use the [supported fields](#supported-fields) above when setting
 `meta.system_requirements`.
 
+## Look up GPU model names
+
+Open the [GPU catalogue API](https://dashboard.k8s.prd.nosana.com/api/reservations/gpus)
+or run this command to list exact model names. The GET request needs no API key.
+
+```sh
+curl -fsS 'https://dashboard.k8s.prd.nosana.com/api/reservations/gpus' \
+  | jq -r '.gpus[].name'
+```
+
+If a workload requires specific GPUs, list the exact names in the template's
+README so users can select them under **Compute**. For example,
+`NVIDIA GeForce RTX 5090` and `NVIDIA RTX PRO 6000 Blackwell Server Edition`
+are distinct entries in the catalogue.
+
+The deployment API accepts a list of GPU models in `requirements.name`.
+The dashboard currently ignores `meta.system_requirements.name` in templates.
+A VRAM minimum alone cannot restrict a workload to a GPU architecture.
+
 ## Verify before submitting
 
 1. From the repository root, run `npm ci`, `npm run validate` and `npm test`.
