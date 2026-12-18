@@ -1,0 +1,66 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "UNSLOTH_STUDIO_PASSWORD": "change-me-studio",
+      "UNSLOTH_SERVE_MODEL": "/models/NemoChonk-Nano-95B-A7B-Preview-GGUF/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+      "UNSLOTH_SERVE_CONTEXT": "32768",
+      "UNSLOTH_LLAMA_PREBUILT_TAG": "b13171-mix-8dc11a8"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 80000
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "unsloth",
+      "args": {
+        "image": "docker.io/unsloth/unsloth:v0.1.935-beta",
+        "gpu": true,
+        "expose": [
+          {
+            "port": 8000,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/api/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ],
+        "env": {
+          "UNSLOTH_STUDIO_PASSWORD": "%%global.variables.UNSLOTH_STUDIO_PASSWORD%%",
+          "UNSLOTH_STUDIO_SHUTDOWN_STOP_TIMEOUT_S": "120",
+          "UNSLOTH_SERVE_MODEL": "%%global.variables.UNSLOTH_SERVE_MODEL%%",
+          "UNSLOTH_SERVE_CONTEXT": "%%global.variables.UNSLOTH_SERVE_CONTEXT%%",
+          "UNSLOTH_LLAMA_PREBUILT_TAG": "%%global.variables.UNSLOTH_LLAMA_PREBUILT_TAG%%"
+        },
+        "cmd": [
+          "bash",
+          "-c",
+          "set -e; export UNSLOTH_LLAMA_CPP_PATH=/opt/unsloth/llama.cpp-$UNSLOTH_LLAMA_PREBUILT_TAG; curl -fsSL https://raw.githubusercontent.com/unslothai/unsloth/v0.1.937-beta/docker/fetch_llama_prebuilt.py -o /tmp/fetch_llama_prebuilt.py; /opt/unsloth-venv/bin/python /tmp/fetch_llama_prebuilt.py \"$UNSLOTH_LLAMA_PREBUILT_TAG\" amd64 \"$UNSLOTH_LLAMA_CPP_PATH\"; exec unsloth studio run --model \"$UNSLOTH_SERVE_MODEL\" -H 0.0.0.0 -p 8000 -c \"$UNSLOTH_SERVE_CONTEXT\""
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+            "revision": "main",
+            "files": [
+              "UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+              "UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00002-of-00002.gguf"
+            ],
+            "target": "/models/NemoChonk-Nano-95B-A7B-Preview-GGUF"
+          }
+        ]
+      }
+    }
+  ]
+}

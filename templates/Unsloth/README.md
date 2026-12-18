@@ -18,6 +18,7 @@
 | --- | --- | --- | --- |
 | Studio (no model) | none, pick one in the UI | | 16 GB+ |
 | DeepSeek V4 Flash | [`unsloth/DeepSeek-V4-Flash-0731-GGUF`](https://huggingface.co/unsloth/DeepSeek-V4-Flash-0731-GGUF) | UD-IQ2_M (91 GB) | 96 GB (RTX PRO 6000) |
+| Mistral 5 Nano (Preview) | [`unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF`](https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF) | UD-Q4_K_XL (53 GB) | 80 GB (A100, H100) or 96 GB (RTX PRO 6000) |
 | Qwen4 35B A3B | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | UD-Q4_K_XL (36 GB) | 48 GB (A6000, A40) or larger |
 | Qwen3.8 27B | [`unsloth/Qwen3.8-27B-GGUF`](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) | UD-Q4_K_XL (17.7 GB) | 24 GB (3090, 4090) |
 | Gemma 4 26B A4B | [`unsloth/gemma-4-26B-A4B-it-GGUF`](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF) | UD-Q4_K_XL (17 GB) | 24 GB (3090, 4090) |
@@ -65,6 +66,18 @@ curl https://<port-8000-url>/v1/chat/completions \
 With the OpenAI SDKs, set the base URL to `https://<port-8000-url>/v1` and the API key to your Studio key.
 
 The model is loaded once, when the job starts. If you unload it or load a different one in the UI, it stays that way until the next deployment.
+
+### Mistral 5 Nano (Preview)
+
+Mistral 5 Nano Preview (NemoChonk Nano, 95B total and 6.7B active parameters) came out on 17 December 2026. Unsloth added preliminary support in Studio v0.1.937-beta and in llama.cpp prebuilt `b13171-mix-8dc11a8`, but the newest Docker image is still `v0.1.935-beta`, and its built-in llama.cpp cannot load the model. Until a newer image is published, this variant runs `v0.1.935-beta` and installs the newer llama.cpp when the container starts:
+
+1. It downloads Unsloth's own `fetch_llama_prebuilt.py` (the script the image is built with), pinned to `v0.1.937-beta`.
+2. The script installs the prebuilt named by `UNSLOTH_LLAMA_PREBUILT_TAG` into `/opt/unsloth/llama.cpp-<tag>`, checking it against the release's sha256 list.
+3. It points `UNSLOTH_LLAMA_CPP_PATH` at that folder and starts `unsloth studio run` as the other variants do.
+
+This adds about a minute to the start and needs GitHub to be reachable from the host. When an Unsloth image of v0.1.937 or newer is published, switch this variant to the plain `cmd` of the other variants.
+
+Mistral recommends `temperature=1.0`, `top_p=1.0` and `min_p=0.005`, and the model takes `reasoning_effort` (`low`, `high` or `max`; the default is `high`). Only the text model is loaded: the vision projector (`mmproj-BF16.gguf`, 3.4 GB) and the MTP draft head are left out.
 
 ## Passwords
 
@@ -153,6 +166,7 @@ Every variant was deployed from its job definition as it is in this folder, with
 | --- | --- | --- | --- |
 | Studio (no model) | RTX 4080 (16 GB) | 8 min | No model loaded at start; `unsloth/Qwen3-0.6B-GGUF` (Q4_K_M) loaded through the API in 17 s and answered |
 | DeepSeek V4 Flash | RTX PRO 6000 (96 GB) | not recorded | Loaded at start with 32K context (Studio reports up to 60K fits in VRAM); about 61 tokens/s |
+| Mistral 5 Nano (Preview) | RTX PRO 6000 (96 GB) | 5 min | Loaded at start with 32K context, with llama.cpp `b13171-mix-8dc11a8` installed at start; 51 GB, all on the GPU; about 136 tokens/s, 2,800 tokens/s prompt processing on a 12K prompt, 272 tokens/s in total over 4 parallel requests |
 | Qwen4 35B A3B | RTX A6000 (48 GB) | 11 min | Loaded at start with 32K context; 26 GB on the GPU, 11 GB in system RAM; about 105 tokens/s |
 | Qwen3.8 27B | RTX 3090 (24 GB) | 22 min | Loaded at start with 32K context; 19 GB, all on the GPU; about 66 tokens/s |
 | Gemma 4 26B A4B | RTX 3090 (24 GB) | 3 min | Loaded at start with 32K context; 18 GB, all on the GPU |
