@@ -60,6 +60,7 @@ Read more about the [Nosana Builder Challenge](https://nosana.com/blog/nos_chall
 - [Pytorch Jupyter Notebook](/templates/Pytorch-jupyter-notebook/)
 - [Qwen Models](/templates/Qwen/)
 - [RStudio Server](/templates/Rstudio/)
+- [Strata](/templates/Strata/)
 - [Tensorflow Jupyter Notebook](/templates/Tensorflow-jupyter-notebook/)
 - [Ubuntu](/templates/ubuntu/)
 - [Unsloth Studio](/templates/Unsloth/)
