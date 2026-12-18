@@ -1,0 +1,79 @@
+# Set hardware requirements for a job template
+
+To request **at least 50 GB of free disk space**, add `"disk_gb": 50` to
+`meta.system_requirements` in the job definition. The dashboard uses these
+settings as editable defaults when someone creates a deployment.
+
+## Choose the right file
+
+- **Single template** — Edit `templates/<template>/job-definition.json`.
+  See the [PyTorch notebook job definition](./templates/Pytorch-jupyter-notebook/job-definition.json).
+- **Template with variants** — Open `info.json` and follow each variant's
+  `job_definition` path. Set the requirements in each file that needs them.
+  For example, [Basalt's variant list](./templates/Basalt/info.json) points
+  to a [separate job definition for Qwen4](./templates/Basalt/job-definition-qwen4-35b-a3b.json).
+
+## Add the minimums
+
+This example adds disk and RAM requirements to a job that already requests
+8 GB of GPU memory. Merge the fields into the existing top-level `meta`
+object. Keep the rest of the job definition, including `ops`, unchanged.
+
+```json
+{
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 8192,
+      "disk_gb": 50,
+      "ram_gb": 16
+    }
+  }
+}
+```
+
+Set only the constraints the workload needs. For disk space, account for
+the unpacked image, downloaded weights and temporary files that coexist
+during startup. A disk requirement filters hosts by free space. It does
+not create a persistent volume.
+
+## Supported fields
+
+| Key | JSON example | Meaning |
+| --- | --- | --- |
+| `disk_gb` | `50` | At least 50 GB of free disk space |
+| `ram_gb` | `16` | At least 16 GB of system RAM |
+| `logical_cores` | `8` | At least 8 logical CPU cores |
+| `cuda_driver_version` | `"12.8"` | Minimum CUDA driver version, in major.minor format |
+| `download_mbps` | `100` | At least 100 Mbps download speed |
+| `upload_mbps` | `20` | At least 20 Mbps upload speed |
+| `country` | `"NL"` | Host in the specified country, using a two-letter code |
+| `vram_total_mb` | `8192` | GPU memory in MB. The dashboard uses 1,024 MB per GB |
+
+Use positive JSON numbers for quantities. Write `"disk_gb": 50` without
+quotes around the number or a unit suffix. The dashboard ignores unknown
+keys such as `disk` and invalid host values such as `"50 GB"`. Quote CUDA
+versions so a value like `"12.10"` keeps its trailing zero.
+
+**GPU selection works separately.** The dashboard uses `vram_total_mb` to
+filter and recommend GPU models. Older definitions may use `required_vram`
+in GB. When migrating, replace `"required_vram": 8` with
+`"vram_total_mb": 8192`. Use only one of these keys.
+
+## Verify before submitting
+
+1. From the repository root, run `npm ci`, `npm run validate` and `npm test`.
+   The validator checks job structure. A misspelled metric can still pass.
+2. Open [Create deployment](https://deploy.nosana.com/deployments/create/).
+   Choose **Custom deployment** and click **Edit as JSON** in the **Container**
+   section. Paste the complete job definition and click **Save changes**.
+3. Check the deployment summary. For the example above, expect **Disk ≥ 50 GB**
+   and **RAM ≥ 16 GB** under Requirements, and GPUs with at least 8 GB of VRAM.
+   Check the matching host count. Zero matches can mean no available host
+   satisfies all the settings together.
+4. Repeat for each variant. Once the template is in the catalog, select it
+   and try changing a minimum. **Reset to recommended** should restore the
+   template value. You can verify these settings without starting a deployment.
+
+The dashboard sends the user's final selections with the deployment.
+Updating a template leaves existing deployments unchanged.

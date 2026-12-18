@@ -122,6 +122,8 @@ This file should provide basic information about your template using the followi
 
 This file should contain the job definition JSON. Refer to the [Nosana Documentation](https://docs.nosana.io/inference/writing_a_job.html) for details on writing a job definition file.
 
+To request a minimum amount of free disk space, RAM, GPU memory or other host resources, follow [Set hardware requirements for a job template](./HARDWARE_REQUIREMENTS.md).
+
 ### 4.3 `README.md`
 
 Include a `README.md` file with the following:
