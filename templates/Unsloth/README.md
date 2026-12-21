@@ -69,13 +69,7 @@ The model is loaded once, when the job starts. If you unload it or load a differ
 
 ### Mistral 5 Nano (Preview)
 
-Mistral 5 Nano Preview (NemoChonk Nano, 95B total and 6.7B active parameters) came out on 17 December 2026. Unsloth added preliminary support in Studio v0.1.937-beta and in llama.cpp prebuilt `b13171-mix-8dc11a8`, but the newest Docker image is still `v0.1.935-beta`, and its built-in llama.cpp cannot load the model. Until a newer image is published, this variant runs `v0.1.935-beta` and installs the newer llama.cpp when the container starts:
-
-1. It downloads Unsloth's own `fetch_llama_prebuilt.py` (the script the image is built with), pinned to `v0.1.937-beta`.
-2. The script installs the prebuilt named by `UNSLOTH_LLAMA_PREBUILT_TAG` into `/opt/unsloth/llama.cpp-<tag>`, checking it against the release's sha256 list.
-3. It points `UNSLOTH_LLAMA_CPP_PATH` at that folder and starts `unsloth studio run` as the other variants do.
-
-This adds about a minute to the start and needs GitHub to be reachable from the host. When an Unsloth image of v0.1.937 or newer is published, switch this variant to the plain `cmd` of the other variants.
+Mistral 5 Nano Preview (NemoChonk Nano, 95B total and 6.7B active parameters) came out on 17 December 2026. Unsloth added preliminary support in Studio v0.1.937-beta. Older images cannot load the model, so this variant uses image `docker.io/unsloth/unsloth:v0.1.940-beta`, which comes with llama.cpp prebuilt `b13171-mix-036ab38`. It starts with the same plain `cmd` as the other variants.
 
 Mistral recommends `temperature=1.0`, `top_p=1.0` and `min_p=0.005`, and the model takes `reasoning_effort` (`low`, `high` or `max`; the default is `high`). Only the text model is loaded: the vision projector (`mmproj-BF16.gguf`, 3.4 GB) and the MTP draft head are left out.
 
@@ -160,7 +154,7 @@ Nosana jobs have no persistent volume: models, datasets, checkpoints and chats l
 
 ## Tested on Nosana
 
-Every variant was deployed from its job definition as it is in this folder, with image `v0.1.930-beta`, in December 2026. On each one the health check passes, Studio accepts the password from the job definition, a wrong password and `/v1/*` without a login both return 401, and the Studio page loads.
+Every variant was deployed from its job definition in December 2026, with image `v0.1.930-beta`. The exception is Mistral 5 Nano: it was tested with image `v0.1.935-beta` and llama.cpp `b13171-mix-8dc11a8` installed when the container started, before `v0.1.940-beta` came out. On each one the health check passes, Studio accepts the password from the job definition, a wrong password and `/v1/*` without a login both return 401, and the Studio page loads.
 
 | Variant | GPU | Online after | Result |
 | --- | --- | --- | --- |
