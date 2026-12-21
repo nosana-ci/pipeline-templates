@@ -1,0 +1,32 @@
+{
+  "id": "basalt-ada",
+  "name": "Basalt-Ada",
+  "description": "Basalt inference engine built for NVIDIA Ada Lovelace cards (RTX 4090), with OpenAI and Anthropic compatible APIs, drafting and image input",
+  "category": [
+    "New",
+    "LLM",
+    "API",
+    "Web UI"
+  ],
+  "icon": "https://raw.githubusercontent.com/KurrynDev13/Basalt-Ada/main/assets/basalt-mark.svg",
+  "variants": [
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B A3B",
+      "description": "Qwen4 35B A3B (NVFP4, 34 GB, 128K context, 4 parallel slots, images and video) on an RTX 4090",
+      "job_definition": "job-definition-qwen4-35b-a3b.json"
+    },
+    {
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano",
+      "description": "Mistral 5 Nano Preview (MXFP4, 59 GB, 128K context, images) on an RTX 4090, experts in system RAM",
+      "job_definition": "job-definition-mistral-5-nano.json"
+    },
+    {
+      "id": "muse-glimmer-1-5-30b",
+      "name": "Muse Glimmer 1.5 30B",
+      "description": "Muse Glimmer 1.5 30B (NVFP4, 19 GB, 128K context, 4 parallel slots, images and video) on an RTX 4090",
+      "job_definition": "job-definition-muse-glimmer-1-5-30b.json"
+    }
+  ]
+}

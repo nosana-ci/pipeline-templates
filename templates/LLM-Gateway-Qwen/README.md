@@ -1,7 +1,7 @@
 # Managed Qwen inference
 
 Internal gateway template serving Qwen3.8-27B and Qwen4-35B-A3B on vLLM, and Qwen4-35B-A3B on
-Basalt for RTX 5090 markets. Client-manager injects the shared
+Basalt for RTX 5090 markets and on Basalt-Ada for RTX 4090 markets. Client-manager injects the shared
 `VLLM_API_KEY` and creates a confidential INFINITE deployment only after an administrator
 enables a priced model on an approved market. Importing this template does not start a
 deployment.
@@ -98,6 +98,34 @@ tokens/s and four together at about 800 tokens/s in total.
 
 **Boot.** The 34 GB pack takes about 8 to 10 minutes to download on an uncached host, then
 loads in under a minute. `--health-loading 503` keeps `/health` at 503 until then.
+
+## Qwen4 35B A3B Basalt-Ada
+
+The same model and NVFP4 pack as the Basalt variant above, served by
+[Basalt-Ada](../Basalt-Ada/), the fork of Basalt for Ada Lovelace cards, so that it runs on a
+24 GB RTX 4090. The op is `server`, the alias is the catalog's model name, and the key comes
+from `VLLM_API_KEY` through the same one-line entrypoint wrapper.
+
+**Hardware.** Basalt-Ada runs **only on Ada Lovelace sm_89** (RTX 40-series), driver R580 or
+newer. `vram_total_mb` is 23552, which 3090, A5000 and 5090 cards also meet, and Basalt-Ada
+will not start on any of them. Enable this variant only on 4090 markets, and the Basalt
+variant only on 5090 or Pro 6000 markets.
+
+**Image.** `docker.io/djmbritt/basalt-ada:v0.10.0-ada.2`, built from
+`dockerfiles/Dockerfile.basalt-ada`: the project publishes release archives but no image.
+
+**Capacity.** `MAX_RUNNING` is 4. Every expert fits on the card (19.1 GiB used), and the KV
+cache is NVFP4 (about 7 KB a token) to leave room for four 131,072-token conversations. On a
+4090 one request decodes at about 240 to 340 tokens/s and four together at about 560 to 660
+tokens/s in total.
+
+**Boot.** As the Basalt variant: the 34 GB pack downloads first, then loads in under a minute.
+
+**Tested.** This job ran on the NVIDIA 4090 market on 2026-12-21 with `VLLM_API_KEY` set in its
+environment: `/v1/*` returned 401 without the key, and chat, an image, a tool call and
+`/v1/messages` worked with it. That host was a power-limited one (its Nosana benchmark scores
+are about a third of other 4090 hosts') and decoded at 79 to 82 tokens/s, 190 over four; the
+figures above are from two other hosts running the public template.
 
 ## Qwen3 Embedding 0.6B
 
