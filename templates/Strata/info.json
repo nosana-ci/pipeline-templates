@@ -1,0 +1,19 @@
+{
+  "id": "strata",
+  "name": "Strata",
+  "description": "Strata runs large mixture-of-experts LLMs on consumer GPUs by splitting experts between VRAM and RAM, with OpenAI and Anthropic compatible APIs",
+  "category": [
+    "New",
+    "LLM",
+    "API"
+  ],
+  "icon": "https://raw.githubusercontent.com/Niko1221/Strata/main/app/host/public/favicon.svg",
+  "variants": [
+    {
+      "id": "qwen4-35b-a3b-balanced",
+      "name": "Qwen4 35B A3B Balanced",
+      "description": "Qwen4 35B A3B, Strata Balanced pack (22.6 GB), images on, on a 24 GB card",
+      "job_definition": "job-definition-qwen4-35b-a3b-balanced.json"
+    }
+  ]
+}
