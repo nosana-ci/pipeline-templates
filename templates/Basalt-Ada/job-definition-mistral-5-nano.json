@@ -46,7 +46,7 @@
           "--health-loading",
           "503",
           "--api-key",
-          "%%global.variables.API_KEY%%"
+          "%%global.variables.VLLM_API_KEY%%"
         ],
         "env": {
           "NVIDIA_DRIVER_CAPABILITIES": "compute,utility,video"
@@ -69,9 +69,7 @@
           {
             "type": "HF",
             "repo": "jesdga/Mistral-5-Nano-Basalt",
-            "files": [
-              "Mistral-5-Nano-Preview-MXFP4.basalt"
-            ],
+            "files": ["Mistral-5-Nano-Preview-MXFP4.basalt"],
             "target": "/models"
           }
         ]
