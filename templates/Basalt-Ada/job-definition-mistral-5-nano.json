@@ -1,0 +1,81 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "API_KEY": "change-me-basalt-ada",
+      "MODEL_ALIAS": "mistral-5-nano",
+      "MAX_CONTEXT": "131072",
+      "KV_CACHE": "int8"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 23552,
+      "ram_gb": 60,
+      "disk_gb": 80
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "basalt-ada",
+      "args": {
+        "image": "docker.io/djmbritt/basalt-ada:v0.10.0-ada.2",
+        "gpu": true,
+        "cmd": [
+          "serve",
+          "--model",
+          "/models/Mistral-5-Nano-Preview-MXFP4.basalt",
+          "--alias",
+          "%%global.variables.MODEL_ALIAS%%",
+          "--kv",
+          "%%global.variables.KV_CACHE%%",
+          "--max-context",
+          "%%global.variables.MAX_CONTEXT%%",
+          "--vision",
+          "dynamic",
+          "--fit-max-tokens",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8080",
+          "--allowed-host",
+          "*",
+          "--health-loading",
+          "503",
+          "--api-key",
+          "%%global.variables.API_KEY%%"
+        ],
+        "env": {
+          "NVIDIA_DRIVER_CAPABILITIES": "compute,utility,video"
+        },
+        "expose": [
+          {
+            "port": 8080,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "jesdga/Mistral-5-Nano-Basalt",
+            "files": [
+              "Mistral-5-Nano-Preview-MXFP4.basalt"
+            ],
+            "target": "/models"
+          }
+        ]
+      }
+    }
+  ]
+}

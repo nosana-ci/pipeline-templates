@@ -38,6 +38,7 @@ narrower host requirement than the cu128 image above.
 ### AI/ML Inference & Generation
 - `Dockerfile.comfyui` - ComfyUI for node-based image generation
 - `Dockerfile.whisper-asr` - OpenAI Whisper speech recognition API
+- `Dockerfile.basalt-ada` - Basalt-Ada LLM engine for Ada Lovelace cards (RTX 4090), from the project's release archive on a CUDA 13 runtime
 
 ## Building Images
 

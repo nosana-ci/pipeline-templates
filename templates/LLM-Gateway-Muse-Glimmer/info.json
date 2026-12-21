@@ -1,0 +1,23 @@
+{
+  "id": "gateway-muse",
+  "name": "Managed Muse Glimmer inference",
+  "icon": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Meta_Platforms_Inc._logo.svg",
+  "category": [
+    "LLM Gateway",
+    "LLM"
+  ],
+  "variants": [
+    {
+      "id": "muse-glimmer-1-5-30b-basalt-ada",
+      "name": "Muse Glimmer 1.5 30B Basalt-Ada",
+      "job_definition": "muse-glimmer-1-5-30b-basalt-ada.json",
+      "inference": {
+        "model": "meta/muse-glimmer-1.5-30b",
+        "context_length": 131072,
+        "max_output_tokens": 16384,
+        "op": "server",
+        "port": 8080
+      }
+    }
+  ]
+}
