@@ -52,7 +52,9 @@
           "--allowed-host",
           "*",
           "--health-loading",
-          "503"
+          "503",
+          "--api-key",
+          "VLLM_API_KEY"
         ],
         "env": {
           "NVIDIA_DRIVER_CAPABILITIES": "compute,utility,video"
@@ -80,9 +82,7 @@
           {
             "type": "HF",
             "repo": "jesdga/Muse-Glimmer-1.5-Basalt",
-            "files": [
-              "Muse-Glimmer-1.5-30B-NVFP4.basalt"
-            ],
+            "files": ["Muse-Glimmer-1.5-30B-NVFP4.basalt"],
             "target": "/models"
           }
         ]
