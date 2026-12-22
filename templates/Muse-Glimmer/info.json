@@ -9,6 +9,12 @@
       "name": "30B Model",
       "description": "Muse Glimmer 30B agentic model, q4_K_M (18 GB, 128K context, Text + Image)",
       "job_definition": "job-definition-30b.json"
+    },
+    {
+      "id": "1-5-30b",
+      "name": "1.5 30B Model",
+      "description": "Muse Glimmer 1.5 30B coding and agentic model, q4_K_S (19 GB, up to 1M context, Text + Image)",
+      "job_definition": "job-definition-1-5-30b.json"
     }
   ]
 }
