@@ -28,13 +28,17 @@ open for the health check; `/v1/*` needs the key.
 
 **Port.** Basalt serves on 8080, not 8000 like the vLLM gateway templates.
 
-**Capacity.** Mistral 5 Nano runs one request at a time on Basalt; the others queue. On a 4090
-it decodes at about 115 to 132 tokens/s and reads prompts at 2,100 to 5,600 tokens/s. The model
+**Capacity.** This job runs one request at a time; the others queue. That request can use the whole
+500,000-token context, whose cache takes about 3 GiB of the card. On a 4090 it decodes at about 115
+to 132 tokens/s and reads prompts at 2,100 to 5,600 tokens/s, so a 500K-token prompt takes about 90
+seconds or more before the first token, and the queue waits behind it. Clients should stream long
+prompts. The model
 always reasons before it answers: `reasoning_effort` takes `low`, `high` (the default) and
 `max`, and `none` means `low`.
 
 **Boot.** The 59 GB pack took about 20 minutes to download on an uncached host, then loaded in
 30 seconds. `--health-loading 503` keeps `/health` at 503 until then.
 
-The measurements are from the public template's run on the NVIDIA 4090 market on 2026-12-21.
+The measurements are from the public template's run on the NVIDIA 4090 market on 2026-12-21
+with a 131,072-token context; the 500,000-token setting has not been measured.
 This gateway job itself has not been deployed.

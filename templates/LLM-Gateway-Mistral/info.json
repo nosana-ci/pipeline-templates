@@ -13,7 +13,7 @@
       "job_definition": "mistral-5-nano-basalt-ada.json",
       "inference": {
         "model": "mistralai/mistral-5-nano",
-        "context_length": 131072,
+        "context_length": 500000,
         "max_output_tokens": 16384,
         "op": "server",
         "port": 8080
