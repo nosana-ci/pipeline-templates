@@ -49,7 +49,7 @@
           "--health-loading",
           "503",
           "--api-key",
-          "%%global.variables.VLLM_API_KEY%%"
+          "%%global.variables.API_KEY%%"
         ],
         "env": {
           "NVIDIA_DRIVER_CAPABILITIES": "compute,utility,video"

@@ -24,15 +24,21 @@ open for the health check; `/v1/*` needs the key.
 
 **Port.** Basalt serves on 8080, not 8000 like the vLLM gateway templates.
 
-**Capacity.** `MAX_RUNNING` is 4: four requests run at once and the rest queue. Each can use
-the whole 131,072-token context; the KV cache is NVFP4 (3.7 KiB a token). On a 4090 one
-request decodes at about 93 to 108 tokens/s and four together at about 186 to 192 tokens/s in
-total. Long prompts are read slowly, at 1,300 to 1,500 tokens/s: a 93K-token prompt took 69
-seconds before the first token. The model always reasons before it answers, and `none` means
-`low`.
+**Capacity.** `MAX_RUNNING` is 4: up to four requests run at once and the rest queue. Each can
+use the whole 500,000-token context. The KV cache is NVFP4 (3.7 KiB a token, so about 1.8 GiB for
+one full conversation) and grows with the conversations. The weights and drafter take 16.3 GiB of
+the 24 GB card, so four full conversations do not fit at once. Basalt grants fewer slots when the
+card cannot hold them; `engine.batch_slots_granted` in `/metrics` gives the number.
+
+**Speed.** On a 4090 one request decodes at about 93 to 108 tokens/s and four together at about
+186 to 192 tokens/s in total. Long prompts are read slowly, at 1,300 to 1,500 tokens/s: a 93K-token
+prompt took 69 seconds before the first token, and at that rate a 500K-token prompt takes about 6
+minutes or more. Clients should stream long prompts and allow long timeouts. The model always
+reasons before it answers, and `none` means `low`.
 
 **Boot.** The 19 GB pack downloads first, then loads in under a minute. `--health-loading 503`
 keeps `/health` at 503 until then.
 
-The measurements are from the public template's run on the NVIDIA 4090 market on 2026-12-21.
+The measurements are from the public template's run on the NVIDIA 4090 market on 2026-12-21
+with a 131,072-token context; the 500,000-token setting has not been measured.
 This gateway job itself has not been deployed.

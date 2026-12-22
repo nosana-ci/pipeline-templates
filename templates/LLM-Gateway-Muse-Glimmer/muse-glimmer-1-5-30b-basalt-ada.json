@@ -4,7 +4,7 @@
   "global": {
     "variables": {
       "MODEL_ALIAS": "meta/muse-glimmer-1.5-30b",
-      "MAX_CONTEXT": "131072",
+      "MAX_CONTEXT": "500000",
       "MAX_RUNNING": "4",
       "KV_CACHE": "nvfp4"
     }
@@ -14,7 +14,7 @@
     "system_requirements": {
       "vram_total_mb": 23552,
       "ram_gb": 30,
-      "disk_gb": 40
+      "disk_gb": 50
     }
   },
   "ops": [

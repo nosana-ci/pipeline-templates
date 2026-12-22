@@ -81,7 +81,9 @@ is the catalog's model name, and the API key is required.
 
 **Hardware.** Basalt runs **only on Blackwell sm_120**: RTX 5090 or RTX PRO 6000, driver R580 or
 newer. `vram_total_mb` is 30720, which A6000, L40S, A100 and H100 cards also meet, and Basalt
-will not start on any of them. Enable this variant only on 5090 or Pro 6000 markets.
+will not start on any of them. Enable this variant only on 5090 or Pro 6000 markets. The job also
+asks for 30 GB of RAM, because long conversations can push experts off the card into system RAM,
+and 50 GB of free disk for the pack and the image.
 
 **API key.** vLLM reads `VLLM_API_KEY` from the environment by itself; Basalt does not, and takes
 its key only as a command-line flag. The entrypoint is therefore a one-line `/bin/sh` wrapper that
@@ -91,10 +93,15 @@ comes up without a key. `/health` stays open for the health check; `/v1/*` needs
 
 **Port.** Basalt serves on 8080, not 8000 like the vLLM variants; the catalog entry says so.
 
-**Capacity.** `MAX_RUNNING` is 4, not vLLM's 16: four requests run at once and the rest queue.
-Each can still use the whole 131,072-token context; the KV cache is int8 (about 11.8 KB a
-token) and grows with the conversations. On a 5090 one request decodes at about 370 to 420
-tokens/s and four together at about 800 tokens/s in total.
+**Capacity.** `MAX_RUNNING` is 4, not vLLM's 16: up to four requests run at once and the rest
+queue. Each can use the whole 500,000-token context. The KV cache is int8 (about 11.8 KB a
+token, so about 5.9 GB for one full conversation) and grows with the conversations. Four full
+ones would need about 24 GB, which a 5090 does not have beside the weights. Basalt grants fewer
+slots when the card cannot hold them; `engine.batch_slots_granted` in `/metrics` gives the number.
+
+At the earlier 131,072-token limit, all four slots were granted on a 5090, one request decoded
+at about 370 to 420 tokens/s and four together at about 800 tokens/s in total. The 500,000-token
+setting has not been measured.
 
 **Boot.** The 34 GB pack takes about 8 to 10 minutes to download on an uncached host, then
 loads in under a minute. `--health-loading 503` keeps `/health` at 503 until then.
