@@ -25,7 +25,7 @@
         "env": {
           "FAMILY": "qwen4-35b-a3b",
           "MODEL": "%%global.variables.MODEL%%",
-          "API_KEY": "%%global.variables.VLLM_API_KEY%%",
+          "API_KEY": "%%global.variables.API_KEY%%",
           "VISION": "%%global.variables.VISION%%",
           "KV": "%%global.variables.KV%%",
           "PORT": "8080",
