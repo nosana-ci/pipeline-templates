@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { validateJobDefinition, validateOps } from "@nosana/types";
+import { gatewayDefinitionError } from "./gateway.validation.js";
 import { InfoSchema, BenchmarksSchema, formatZodError } from "./schema.validation.js";
 
 const TEMPLATES_DIR = "./templates";
@@ -27,9 +28,12 @@ function failOnKitError(folder, result, fileName) {
   fail(folder, `${error.path} - expected ${error.expected}, but found ${JSON.stringify(error.value)} in ${fileName}`);
 }
 
-function validateJobDefinitionFile(folder, jobDefPath) {
+function validateJobDefinitionFile(folder, jobDefPath, inference) {
   const jobDefinition = readJsonOrFail(folder, jobDefPath);
-  failOnKitError(folder, validateJobDefinition(jobDefinition), path.basename(jobDefPath));
+  const fileName = path.basename(jobDefPath);
+  failOnKitError(folder, validateJobDefinition(jobDefinition), fileName);
+  const gatewayError = inference && gatewayDefinitionError(inference, jobDefinition);
+  if (gatewayError) fail(folder, `${gatewayError} in ${fileName}`);
 }
 
 function validateBenchmarksFile(folder, benchmarksPath, variantIds) {
@@ -71,13 +75,13 @@ function validateTemplate(folder) {
   // Resolve job definition file(s): variants mode vs single mode (convention).
   const variants = info.variants ?? [];
   const jobDefinitions = variants.length
-    ? variants.map((variant) => variant.job_definition)
-    : ["job-definition.json"];
+    ? variants
+    : [{ job_definition: "job-definition.json", inference: info.inference }];
 
-  for (const relativePath of jobDefinitions) {
+  for (const { job_definition: relativePath, inference } of jobDefinitions) {
     const jobDefPath = path.join(dir, relativePath);
     if (!fs.existsSync(jobDefPath)) fail(folder, `Job definition file '${relativePath}' not found`);
-    validateJobDefinitionFile(folder, jobDefPath);
+    validateJobDefinitionFile(folder, jobDefPath, inference);
   }
 
   // benchmarks.json is optional; present only for templates with a benchmark.
