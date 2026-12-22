@@ -121,14 +121,20 @@ variant only on 5090 or Pro 6000 markets.
 **Image.** `docker.io/djmbritt/basalt-ada:v0.10.0-ada.2`, built from
 `dockerfiles/Dockerfile.basalt-ada`: the project publishes release archives but no image.
 
-**Capacity.** `MAX_RUNNING` is 4. Every expert fits on the card (19.1 GiB used), and the KV
-cache is NVFP4 (about 7 KB a token) to leave room for four 131,072-token conversations. On a
-4090 one request decodes at about 240 to 340 tokens/s and four together at about 560 to 660
-tokens/s in total.
+**Capacity.** `MAX_RUNNING` is 4, and each request can use the whole 500,000-token context. The
+KV cache is NVFP4 (about 7 KB a token, so about 3.5 GB for one full conversation). The model
+takes 19.1 GiB of the card with every expert on it, which leaves room for about one full
+conversation; four would need about 14 GB. The job asks for 30 GB of RAM, because long
+conversations can push experts off the card into system RAM, and 50 GB of free disk for the
+pack and the image.
+
+At the earlier 131,072-token limit, one request decoded at about 240 to 340 tokens/s on a 4090
+and four together at about 560 to 660 tokens/s in total. The 500,000-token setting has not been
+measured.
 
 **Boot.** As the Basalt variant: the 34 GB pack downloads first, then loads in under a minute.
 
-**Tested.** This job ran on the NVIDIA 4090 market on 2026-12-21 with `VLLM_API_KEY` set in its
+**Tested.** This job ran at the 131,072-token limit on the NVIDIA 4090 market on 2026-12-21 with `VLLM_API_KEY` set in its
 environment: `/v1/*` returned 401 without the key, and chat, an image, a tool call and
 `/v1/messages` worked with it. That host was a power-limited one (its Nosana benchmark scores
 are about a third of other 4090 hosts') and decoded at 79 to 82 tokens/s, 190 over four; the
