@@ -74,8 +74,9 @@ a tuning pass at startup that the recipe turns off on Hopper and Blackwell.
 
 ## Qwen4 35B A3B Basalt
 
-The same model as `qwen/qwen4-35b-a3b`, served by [Basalt](../Basalt/) from its NVFP4 pack
-(`jesdga/Qwen4-35B-A3B-Basalt`, 34 GB) so that it fits a 32 GB RTX 5090. The job is the public
+The same model, listed separately as `qwen/qwen4-35b-a3b-basalt` and served by
+[Basalt](../Basalt/) from its NVFP4 pack (`jesdga/Qwen4-35B-A3B-Basalt`, 34 GB) so that it fits a
+32 GB RTX 5090. The job is the public
 Basalt template's Qwen4 variant with three changes for the gateway: the op is `server`, the alias
 is the catalog's model name, and the API key is required.
 
