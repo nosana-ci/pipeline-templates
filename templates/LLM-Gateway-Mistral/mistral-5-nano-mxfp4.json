@@ -1,0 +1,111 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "MAX_MODEL_LEN": "500000",
+      "GPU_MEM_UTIL": "0.90",
+      "MAX_NUM_SEQS": "16"
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "server",
+      "args": {
+        "image": "docker.io/vllm/vllm-openai:nightly-c389fd6fa035d0f650b1ceb9e653d3a9dcbd1247",
+        "gpu": true,
+        "entrypoint": [
+          "vllm",
+          "serve"
+        ],
+        "cmd": [
+          "/models/mistral-5-nano",
+          "--served-model-name",
+          "mistralai/mistral-5-nano",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8000",
+          "--tokenizer-mode",
+          "mistral",
+          "--config-format",
+          "mistral",
+          "--load-format",
+          "mistral",
+          "--max-model-len",
+          "%%global.variables.MAX_MODEL_LEN%%",
+          "--gpu-memory-utilization",
+          "%%global.variables.GPU_MEM_UTIL%%",
+          "--max-num-seqs",
+          "%%global.variables.MAX_NUM_SEQS%%",
+          "--moe-backend",
+          "humming",
+          "--speculative-config.method",
+          "mtp",
+          "--speculative-config.num_speculative_tokens",
+          "3",
+          "--override-generation-config.temperature",
+          "1.0",
+          "--override-generation-config.top_p",
+          "1.0",
+          "--override-generation-config.min_p",
+          "0.005",
+          "--language-model-only",
+          "--enable-auto-tool-choice",
+          "--tool-call-parser",
+          "mistral",
+          "--reasoning-parser",
+          "mistral"
+        ],
+        "env": {
+          "VLLM_LOGGING_LEVEL": "INFO",
+          "HF_HUB_OFFLINE": "1",
+          "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+        },
+        "restart_policy": {
+          "policy": "on-failure",
+          "restart_tries": 3
+        },
+        "expose": [
+          {
+            "port": 8000,
+            "type": "api",
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "target": "/models/mistral-5-nano",
+            "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+            "files": [
+              "consolidated-00001-of-00004.safetensors",
+              "consolidated-00002-of-00004.safetensors",
+              "consolidated-00003-of-00004.safetensors",
+              "consolidated-00004-of-00004.safetensors",
+              "consolidated.safetensors.index.json",
+              "params.json",
+              "tekken.json"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 96000,
+      "disk_gb": 80
+    }
+  }
+}
