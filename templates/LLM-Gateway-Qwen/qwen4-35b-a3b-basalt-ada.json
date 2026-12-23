@@ -3,7 +3,7 @@
   "type": "container",
   "global": {
     "variables": {
-      "MODEL_ALIAS": "qwen/qwen4-35b-a3b",
+      "MODEL_ALIAS": "qwen/qwen4-35b-a3b-basalt-ada",
       "MAX_CONTEXT": "500000",
       "MAX_RUNNING": "4",
       "KV_CACHE": "nvfp4"

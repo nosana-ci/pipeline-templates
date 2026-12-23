@@ -109,9 +109,10 @@ loads in under a minute. `--health-loading 503` keeps `/health` at 503 until the
 
 ## Qwen4 35B A3B Basalt-Ada
 
-The same model and NVFP4 pack as the Basalt variant above, served by
-[Basalt-Ada](../Basalt-Ada/), the fork of Basalt for Ada Lovelace cards, so that it runs on a
-24 GB RTX 4090. The op is `server`, the alias is the catalog's model name, and the key comes
+The same model and NVFP4 pack as the Basalt variant above, listed separately as
+`qwen/qwen4-35b-a3b-basalt-ada` because the dashboard approves each model name only once. It is
+served by [Basalt-Ada](../Basalt-Ada/), the fork of Basalt for Ada Lovelace cards, so that it runs
+on a 24 GB RTX 4090. The op is `server`, the alias is the catalog's model name, and the key comes
 from `VLLM_API_KEY` through the same one-line entrypoint wrapper.
 
 **Hardware.** Basalt-Ada runs **only on Ada Lovelace sm_89** (RTX 40-series), driver R580 or
