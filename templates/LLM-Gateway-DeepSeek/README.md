@@ -28,11 +28,12 @@ the image reader. `disk_gb` is 250. They are listed as a Nosana resource, not le
 download, so a host that already has them does not fetch them again.
 
 **API key and model name.** Strata takes its settings from environment variables, not flags. The
-entrypoint is a `/bin/sh` wrapper that reads `--alias`, `--max-context` and `--parallel` from `cmd`,
-passes them on in the form Strata expects, and copies `VLLM_API_KEY` to `API_KEY`. The flags are in
-`cmd` because client-manager compares the catalog's model name and context length with the serving
-command. If the key is unset or empty, the wrapper exits before Strata starts. `/health` stays open
-for the health check; everything else needs the key.
+entrypoint is a `/bin/sh` wrapper that adds `--api-key "$VLLM_API_KEY"` to the flags in `cmd`, then
+turns `--alias`, `--max-context`, `--parallel` and `--api-key` into the settings Strata reads. The
+flags are there because client-manager checks them when it imports the templates: the model name and
+context length have to match `info.json`, and the entrypoint has to pass the key. If the key is
+unset or empty, the wrapper exits before Strata starts. `/health` stays open for the health check;
+everything else needs the key.
 
 `/v1/models` lists two names, Strata's own (`deepseek-v4.1-flash-gsq-rco-iq1_s`) and the catalog's
 alias. Both work.

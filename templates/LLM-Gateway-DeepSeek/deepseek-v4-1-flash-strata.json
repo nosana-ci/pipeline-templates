@@ -27,7 +27,7 @@
         "entrypoint": [
           "/bin/sh",
           "-c",
-          ": \"${VLLM_API_KEY:?VLLM_API_KEY is not set}\"; export API_KEY=\"$VLLM_API_KEY\"; while [ $# -gt 1 ]; do case \"$1\" in --alias) ALIAS=\"$2\"; shift 2;; --max-context) export CONTEXT=\"$2\"; shift 2;; --parallel) export PARALLEL=\"$2\"; shift 2;; *) shift;; esac; done; mkdir -p \"$XDG_CONFIG_HOME/strata\"; printf '{\"aliases\":[\"%s\"]}' \"$ALIAS\" > \"$XDG_CONFIG_HOME/strata/run-defaults.json\"; exec /usr/bin/tini -- /opt/strata/entrypoint.sh",
+          ": \"${VLLM_API_KEY:?VLLM_API_KEY is not set}\"; set -- \"$@\" --api-key \"$VLLM_API_KEY\"; while [ $# -gt 1 ]; do case \"$1\" in --alias) ALIAS=\"$2\"; shift 2;; --max-context) export CONTEXT=\"$2\"; shift 2;; --parallel) export PARALLEL=\"$2\"; shift 2;; --api-key) export API_KEY=\"$2\"; shift 2;; *) shift;; esac; done; mkdir -p \"$XDG_CONFIG_HOME/strata\"; printf '{\"aliases\":[\"%s\"]}' \"$ALIAS\" > \"$XDG_CONFIG_HOME/strata/run-defaults.json\"; exec /usr/bin/tini -- /opt/strata/entrypoint.sh",
           "strata"
         ],
         "cmd": [
