@@ -1,0 +1,89 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "MODEL_ALIAS": "deepseek/deepseek-v4.1-flash-1214",
+      "MAX_CONTEXT": "500000",
+      "PARALLEL": "4",
+      "VISION": "on"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 96000,
+      "ram_gb": 64,
+      "disk_gb": 250
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "server",
+      "args": {
+        "image": "ghcr.io/niko1221/strata:0.2.41-cuda13",
+        "gpu": true,
+        "entrypoint": [
+          "/bin/sh",
+          "-c",
+          ": \"${VLLM_API_KEY:?VLLM_API_KEY is not set}\"; export API_KEY=\"$VLLM_API_KEY\"; while [ $# -gt 1 ]; do case \"$1\" in --alias) ALIAS=\"$2\"; shift 2;; --max-context) export CONTEXT=\"$2\"; shift 2;; --parallel) export PARALLEL=\"$2\"; shift 2;; *) shift;; esac; done; mkdir -p \"$XDG_CONFIG_HOME/strata\"; printf '{\"aliases\":[\"%s\"]}' \"$ALIAS\" > \"$XDG_CONFIG_HOME/strata/run-defaults.json\"; exec /usr/bin/tini -- /opt/strata/entrypoint.sh",
+          "strata"
+        ],
+        "cmd": [
+          "serve",
+          "--alias",
+          "%%global.variables.MODEL_ALIAS%%",
+          "--max-context",
+          "%%global.variables.MAX_CONTEXT%%",
+          "--parallel",
+          "%%global.variables.PARALLEL%%"
+        ],
+        "env": {
+          "FAMILY": "deepseek41",
+          "MODEL": "GSQ-RCO-IQ1_S",
+          "MODEL_PATH": "/models",
+          "VISION": "%%global.variables.VISION%%",
+          "PORT": "8080",
+          "NVIDIA_DRIVER_CAPABILITIES": "compute,utility"
+        },
+        "restart_policy": {
+          "policy": "on-failure",
+          "restart_tries": 3
+        },
+        "expose": [
+          {
+            "port": 8080,
+            "type": "api",
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF",
+            "files": [
+              "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00001-of-00005.gguf",
+              "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00002-of-00005.gguf",
+              "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00003-of-00005.gguf",
+              "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00004-of-00005.gguf",
+              "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00005-of-00005.gguf",
+              "DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf",
+              "dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf",
+              "mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf"
+            ],
+            "target": "/models"
+          }
+        ]
+      }
+    }
+  ]
+}
