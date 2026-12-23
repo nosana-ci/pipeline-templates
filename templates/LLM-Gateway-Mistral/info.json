@@ -25,7 +25,7 @@
       "name": "Mistral 5 Nano MXFP4",
       "job_definition": "mistral-5-nano-mxfp4.json",
       "inference": {
-        "model": "mistralai/mistral-5-nano",
+        "model": "mistralai/mistral-5-nano-mxfp4",
         "context_length": 500000,
         "max_output_tokens": 16384,
         "op": "server",

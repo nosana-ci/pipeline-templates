@@ -45,12 +45,12 @@ This gateway job itself has not been deployed.
 
 ## Mistral 5 Nano MXFP4
 
-The same model as `mistralai/mistral-5-nano`, served by vLLM from Mistral's official checkpoint
+The same model, listed separately as `mistralai/mistral-5-nano-mxfp4` because the dashboard approves
+each model name only once. vLLM serves it from Mistral's official checkpoint
 (`mistralai/NemoChonk-Nano-95B-A7B-Preview`, 63.3 GB) with the whole model on the card.
 
-**Text only.** `--language-model-only` skips the vision encoder. The Basalt-Ada variant has the
-same model name and does accept images, so do not advertise image input for this model while both
-are enabled.
+**Text only.** `--language-model-only` skips the vision encoder, so this model does not accept
+images. The Basalt-Ada variant does.
 
 **Image.** Mistral 5 support is not in a numbered vLLM release yet; vLLM's recipe asks for 0.37.0
 or a nightly. The template pins the nightly built from commit `c389fd6` (2026-12-23). Move to a
