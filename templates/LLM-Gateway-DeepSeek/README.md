@@ -48,10 +48,13 @@ match `MAX_CONTEXT`.
 `medium`, `high` (the default) and `max`. Reasoning counts towards `max_tokens`, so a small limit
 can end the answer before it starts.
 
-**Tested.** This job ran on the NVIDIA Pro 6000 SE market on 2026-12-23 with `VLLM_API_KEY` set in
-its environment. `/health` answered about 9 minutes after the job started, download included.
-`/v1/*` returned 401 without the key; chat, a tool call, a JSON schema, images and `/v1/messages`
-worked with it. The card was full, with 97,477 of 97,887 MiB in use, and the host used 30 GB of RAM.
+**Tested.** This job ran twice on the NVIDIA Pro 6000 SE market with `VLLM_API_KEY` set in its
+environment. The tables are from the first run, on 2026-12-23, which used an earlier version of the
+entrypoint. The second run, a few hours later on the same host, used the job as it is here.
+`/health` answered about 9 minutes after the first job started, download included, and after 74
+seconds in the second, with the files already on the host. In both runs, `/v1/*` returned 401
+without the key; chat, a tool call, a JSON schema, images and `/v1/messages` worked with it. In the
+first run the card was full, with 97,477 of 97,887 MiB in use, and the host used 30 GB of RAM.
 Measured from the client, at `low` effort:
 
 | Requests at once | Total tokens/s | Each, median tokens/s | First token, median |
@@ -79,4 +82,9 @@ reused all but 13 of its tokens and answered in 2 seconds.
 seconds for its first token. Four 93K-token prompts sent together all got their first token after 105
 seconds, with no memory errors. Clients should stream and allow long timeouts.
 
-Job: [G9rYySTHxzxdheqSmhzsft4Z7QLj1YkkYsfPm2eQgcBr](https://explore.nosana.com/jobs/G9rYySTHxzxdheqSmhzsft4Z7QLj1YkkYsfPm2eQgcBr).
+**Second run.** Speeds were close to the first: 68 to 147 tokens/s for one request, and 103, 132 and
+130 in total for two, four and eight. A 112K-token prompt took 44 seconds to its first token. The
+233K and 439K prompts, the second turn, the mixed load and the four 93K prompts were not repeated.
+
+Jobs: [first run](https://explore.nosana.com/jobs/G9rYySTHxzxdheqSmhzsft4Z7QLj1YkkYsfPm2eQgcBr),
+[second run](https://explore.nosana.com/jobs/5iT9dr53gF61fAHJbQfjVRZkkNctSp7H8QSDQmub4ec9).
