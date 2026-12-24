@@ -1,0 +1,85 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "LLAMA_API_KEY": "change-me-muse-glimmer",
+      "CONTEXT_SIZE": "131072",
+      "PARALLEL": "4"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 23552
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "llama-server",
+      "args": {
+        "image": "ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:8ea427ae20c168110d9c6cbbcb0bc9f0d4578ca9223d402906aa1910103e69e5",
+        "gpu": true,
+        "expose": [
+          {
+            "port": 8080,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ],
+        "cmd": [
+          "--model",
+          "/models/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+          "--mmproj",
+          "/models/mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+          "--model-draft",
+          "/models/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+          "--spec-type",
+          "draft-dflash2",
+          "--alias",
+          "muse-glimmer-1.5-30b",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8080",
+          "--api-key",
+          "%%global.variables.LLAMA_API_KEY%%",
+          "--ctx-size",
+          "%%global.variables.CONTEXT_SIZE%%",
+          "--parallel",
+          "%%global.variables.PARALLEL%%",
+          "--n-gpu-layers",
+          "99",
+          "--jinja",
+          "--temp",
+          "1.0",
+          "--top-p",
+          "0.95",
+          "--top-k",
+          "64"
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+            "revision": "main",
+            "files": [
+              "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+              "mmproj-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+              "dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
+            ],
+            "target": "/models"
+          }
+        ]
+      }
+    }
+  ]
+}
