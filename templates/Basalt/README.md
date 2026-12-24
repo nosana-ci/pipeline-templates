@@ -21,7 +21,16 @@
 | Gemma 4 26B A4B | [`jesdga/Gemma-4-Basalt`](https://huggingface.co/jesdga/Gemma-4-Basalt) NVFP4-F8 | 18 GB | fp8 | 131,072 | 1 | text, images |
 | Gemma 4 31B | [`jesdga/Gemma-4-Basalt`](https://huggingface.co/jesdga/Gemma-4-Basalt) NVFP4-F8 | 26 GB | fp8 | 131,072 | 1 | text, images |
 | Gemma 4 12B | [`jesdga/Gemma-4-Basalt`](https://huggingface.co/jesdga/Gemma-4-Basalt) F8 | 14 GB | fp8 | 131,072 | 1 | text |
+| Mistral 5 Nano (Preview) | [`jesdga/Mistral-5-Nano-Basalt`](https://huggingface.co/jesdga/Mistral-5-Nano-Basalt) MXFP4 | 59 GB | int8 | 131,072 | 4 | text, images |
 | DeepSeek V4.1 Flash | [`jesdga/DeepSeek-V4.1-Flash-1214-Basalt`](https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1214-Basalt) 1214 UD-IQ1_M | 260 GB | fp8 | 262,144 | 4 | text, images |
+
+### Mistral 5 Nano (Preview)
+
+Mistral 5 Nano Preview (NemoChonk Nano: 95B parameters, about 7B active a token, 512 experts a layer) needs Basalt 0.9.0, so this variant runs `docker.io/iphands/basalt-blackwell:cu1343-sm120-e013a79`, a build of the `v0.9.0` tag, instead of the image the other variants use. Its pack is 59 GB, which does not fit on a 32 GB RTX 5090: the card holds the projections, the caches and part of the experts, and the other experts sit in page-locked system RAM, where the CPU computes them. The job definition therefore asks for at least **64 GB of RAM** and **70 GB of free disk** (`ram_gb` and `disk_gb` under `meta.system_requirements`), on top of the 5090.
+
+`--expert-cache 6000` (the `EXPERT_CACHE` variable) caps the experts kept on the card at 6,000 of 14,848. Basalt 0.9.0 otherwise fills the card with experts and then cannot find room to read a long prompt: every prompt longer than a few thousand tokens failed with `no room on the card for the prompt path` and restarted the engine ([jesdga95/basalt#3203](https://github.com/jesdga95/basalt/issues/3203)). Raising `--vram-reserve-mib` to 2048 did not help. The cap leaves about 3.7 GB for the prompt path and costs no measurable decode speed. When an image with the upstream fix ([05e044f](https://github.com/jesdga95/basalt/commit/05e044f4f57c6ac43843684d2e05becad81762dd)) is published, the cap can go.
+
+The model always thinks first. Reasoning effort is `low`, `high` (the default) or `max`, and the thinking comes back as `reasoning_content`. Mistral recommends `temperature=1.0`, `top_p=1.0` and `min_p=0.005`. The release's MTP block drafts tokens (`--spec 4` is Basalt's default for this model).
 
 ### DeepSeek V4.1 Flash
 
@@ -95,5 +104,8 @@ Each variant was deployed on an NVIDIA 5090 market on Nosana. The decode speed i
 | Gemma 4 26B A4B | about 5 min | 336 tok/s | 1 slot | yes |
 | Gemma 4 31B | about 6 min | 122 tok/s | 1 slot | yes |
 | Gemma 4 12B | about 6 min | 194 tok/s | 1 slot | text only |
+| Mistral 5 Nano (Preview) | 11 to 13 min | 157 to 234 tok/s (`reasoning_effort: low`) | 276 tok/s over 4 requests | yes |
+
+Mistral 5 Nano was also checked on long prompts: Basalt read 12K tokens at about 10,900 tok/s and 50K at about 13,000 tok/s, and a passphrase hidden in the middle of a 112K-token prompt came back exactly. Tool calls came back as `tool_calls`. Its decode speed depends on the host's RAM and PCIe, because about 60% of the experts are computed from system RAM: a second 5090 host decoded at 45 to 154 tok/s.
 
 One host failed to pull the image (`image not known`) and the job ended before the container started. Redeploying put it on another host. If a deployment stops within a few minutes, check the job's errors for that message.

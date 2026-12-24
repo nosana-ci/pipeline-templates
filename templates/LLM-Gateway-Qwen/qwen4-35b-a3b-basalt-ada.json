@@ -1,0 +1,90 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "MODEL_ALIAS": "qwen/qwen4-35b-a3b-basalt-ada",
+      "MAX_CONTEXT": "500000",
+      "MAX_RUNNING": "4",
+      "KV_CACHE": "nvfp4"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 23552,
+      "ram_gb": 30,
+      "disk_gb": 50
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "server",
+      "args": {
+        "image": "docker.io/djmbritt/basalt-ada:v0.10.0-ada.2",
+        "gpu": true,
+        "entrypoint": [
+          "/bin/sh",
+          "-c",
+          ": \"${VLLM_API_KEY:?VLLM_API_KEY is not set}\"; exec basalt \"$@\" --api-key \"$VLLM_API_KEY\"",
+          "basalt"
+        ],
+        "cmd": [
+          "serve",
+          "--model",
+          "/models/Qwen4-35B-A3B-NVFP4.basalt",
+          "--alias",
+          "%%global.variables.MODEL_ALIAS%%",
+          "--kv",
+          "%%global.variables.KV_CACHE%%",
+          "--max-context",
+          "%%global.variables.MAX_CONTEXT%%",
+          "--max-running",
+          "%%global.variables.MAX_RUNNING%%",
+          "--vision",
+          "dynamic",
+          "--fit-max-tokens",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8080",
+          "--allowed-host",
+          "*",
+          "--health-loading",
+          "503"
+        ],
+        "env": {
+          "NVIDIA_DRIVER_CAPABILITIES": "compute,utility,video"
+        },
+        "restart_policy": {
+          "policy": "on-failure",
+          "restart_tries": 3
+        },
+        "expose": [
+          {
+            "port": 8080,
+            "type": "api",
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+            "files": ["Qwen4-35B-A3B-NVFP4.basalt"],
+            "target": "/models"
+          }
+        ]
+      }
+    }
+  ]
+}

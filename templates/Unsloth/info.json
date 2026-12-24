@@ -24,6 +24,12 @@
       "job_definition": "job-definition-deepseek-v4-flash.json"
     },
     {
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano (Preview)",
+      "description": "Unsloth Studio serving Mistral 5 Nano Preview, NemoChonk Nano 95B A7B (UD-Q4_K_XL, 53 GB, 32K context) on an 80 to 96 GB GPU",
+      "job_definition": "job-definition-mistral-5-nano.json"
+    },
+    {
       "id": "qwen4-35b-a3b",
       "name": "Qwen4 35B A3B",
       "description": "Unsloth Studio serving Qwen4 35B A3B (UD-Q4_K_XL, 36 GB, 32K context) on a 48 GB GPU",

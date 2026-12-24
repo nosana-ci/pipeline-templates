@@ -41,6 +41,7 @@ Read more about the [Nosana Builder Challenge](https://nosana.com/blog/nos_chall
 ## Templates
 
 - [Basalt](/templates/Basalt/)
+- [Basalt-Ada](/templates/Basalt-Ada/)
 - [Clef](/templates/Clef/)
 - [ComfyUI Image Generation](/templates/ComfyUI/)
 - [Cosmos 3 Nano](/templates/Cosmos3-Nano/)
@@ -52,6 +53,7 @@ Read more about the [Nosana Builder Challenge](https://nosana.com/blog/nos_chall
 - [Laguna S 2.1](/templates/Laguna-s-2.1/)
 - [MiniMax H3 Video](/templates/MiniMax-H3/)
 - [MiniMax Music 3](/templates/MiniMax-Music-3/)
+- [Mistral Models](/templates/Mistral/)
 - [Muse Glimmer](/templates/Muse-Glimmer/)
 - [Nanonets OCR 2 Models](/templates/Nanonets-OCR2/)
 - [Open WebUI using Ollama](/templates/open-webui-ollama/)

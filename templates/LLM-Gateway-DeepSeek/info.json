@@ -1,0 +1,23 @@
+{
+  "id": "gateway-deepseek",
+  "name": "Managed DeepSeek inference",
+  "icon": "https://avatars.githubusercontent.com/u/148330874?s=200&v=4",
+  "category": [
+    "LLM Gateway",
+    "LLM"
+  ],
+  "variants": [
+    {
+      "id": "deepseek-v4-1-flash-strata",
+      "name": "DeepSeek V4.1 Flash 1214 Strata",
+      "job_definition": "deepseek-v4-1-flash-strata.json",
+      "inference": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "context_length": 500000,
+        "max_output_tokens": 16384,
+        "op": "server",
+        "port": 8080
+      }
+    }
+  ]
+}

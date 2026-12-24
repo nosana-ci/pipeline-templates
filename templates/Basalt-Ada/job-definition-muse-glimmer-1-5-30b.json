@@ -1,0 +1,82 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "API_KEY": "change-me-basalt-ada",
+      "MODEL_ALIAS": "muse-glimmer-1.5-30b",
+      "MAX_CONTEXT": "131072",
+      "MAX_RUNNING": "4",
+      "KV_CACHE": "nvfp4"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 23552,
+      "ram_gb": 30,
+      "disk_gb": 40
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "basalt-ada",
+      "args": {
+        "image": "docker.io/djmbritt/basalt-ada:v0.10.0-ada.2",
+        "gpu": true,
+        "cmd": [
+          "serve",
+          "--model",
+          "/models/Muse-Glimmer-1.5-30B-NVFP4.basalt",
+          "--alias",
+          "%%global.variables.MODEL_ALIAS%%",
+          "--kv",
+          "%%global.variables.KV_CACHE%%",
+          "--max-context",
+          "%%global.variables.MAX_CONTEXT%%",
+          "--max-running",
+          "%%global.variables.MAX_RUNNING%%",
+          "--vision",
+          "dynamic",
+          "--fit-max-tokens",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8080",
+          "--allowed-host",
+          "*",
+          "--health-loading",
+          "503",
+          "--api-key",
+          "%%global.variables.API_KEY%%"
+        ],
+        "env": {
+          "NVIDIA_DRIVER_CAPABILITIES": "compute,utility,video"
+        },
+        "expose": [
+          {
+            "port": 8080,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "type": "HF",
+            "repo": "jesdga/Muse-Glimmer-1.5-Basalt",
+            "files": ["Muse-Glimmer-1.5-30B-NVFP4.basalt"],
+            "target": "/models"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+# Basalt-Ada (https://github.com/KurrynDev13/Basalt-Ada): the Basalt inference
+# engine built for NVIDIA Ada Lovelace cards (sm_89, RTX 40-series).
+#
+# The project publishes no image, only release archives. This image is the
+# Linux x64 archive unpacked on a CUDA 13 runtime (which carries cuBLAS, the one
+# CUDA library the engine loads), with the server's Python environment
+# installed from the archive's own uv.lock.
+#
+# Build:
+#   docker build -f dockerfiles/Dockerfile.basalt-ada -t <repo>/basalt-ada:v0.10.0-ada.2 .
+#
+# The entrypoint is the basalt binary, so the arguments are `basalt` arguments:
+#   docker run --gpus all -p 8080:8080 -v ./models:/models <image> \
+#     serve --model /models/<pack>.basalt --host 0.0.0.0 --api-key KEY
+#
+# The host needs an Ada Lovelace GPU and an NVIDIA driver of the R580 branch or newer.
+
+FROM nvidia/cuda:13.4.3-runtime-ubuntu24.04
+
+ARG BASALT_RELEASE=v0.10.0-ada.2
+ARG BASALT_SHA256=9cd053b980a9b3acadad7103417ed19994ace1282d421d1b6c6d299ac83047a0
+
+# python3 is what the venv's python points at; the FFmpeg libraries are loaded
+# at run time for video input.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates curl libavcodec60 libavformat60 libavutil58 libswscale7 python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
+
+WORKDIR /opt/basalt
+
+RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/basalt.tgz \
+        "https://github.com/KurrynDev13/Basalt-Ada/releases/download/${BASALT_RELEASE}/basalt-${BASALT_RELEASE}-linux-x64.tar.gz" \
+    && echo "${BASALT_SHA256}  /tmp/basalt.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/basalt.tgz -C /opt/basalt --strip-components=1 \
+    && rm /tmp/basalt.tgz \
+    && UV_PYTHON=/usr/bin/python3 UV_PYTHON_DOWNLOADS=never uv sync --frozen --no-dev --no-cache \
+    && python3 -m compileall -q -j 0 --invalidation-mode unchecked-hash \
+        /opt/basalt/serve /opt/basalt/tools /opt/basalt/.venv/lib
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH=/opt/basalt/bin:$PATH
+
+EXPOSE 8080
+
+ENTRYPOINT ["basalt"]

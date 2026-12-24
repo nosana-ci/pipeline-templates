@@ -1,7 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { validateJobDefinition, validateOps } from "@nosana/types";
-import { InfoSchema, BenchmarksSchema, formatZodError } from "./schema.validation.js";
+import { InfoSchema, BenchmarksSchema, findOpsWithApiKeyFlag, formatZodError } from "./schema.validation.js";
 
 const TEMPLATES_DIR = "./templates";
 
@@ -27,9 +27,18 @@ function failOnKitError(folder, result, fileName) {
   fail(folder, `${error.path} - expected ${error.expected}, but found ${JSON.stringify(error.value)} in ${fileName}`);
 }
 
-function validateJobDefinitionFile(folder, jobDefPath) {
+function validateJobDefinitionFile(folder, jobDefPath, isGateway) {
   const jobDefinition = readJsonOrFail(folder, jobDefPath);
   failOnKitError(folder, validateJobDefinition(jobDefinition), path.basename(jobDefPath));
+
+  const badOps = isGateway ? findOpsWithApiKeyFlag(jobDefinition) : [];
+  if (badOps.length > 0) {
+    fail(
+      folder,
+      `LLM Gateway templates cannot pass --api-key in cmd (op: ${badOps.join(", ")}) in ${path.basename(jobDefPath)}; ` +
+        "the key comes from the VLLM_API_KEY environment variable"
+    );
+  }
 }
 
 function validateBenchmarksFile(folder, benchmarksPath, variantIds) {
@@ -68,6 +77,8 @@ function validateTemplate(folder) {
   const parsed = InfoSchema.safeParse(info);
   if (!parsed.success) fail(folder, `${formatZodError(parsed.error)} in info.json`);
 
+  const isGateway = info.category.includes("LLM Gateway");
+
   // Resolve job definition file(s): variants mode vs single mode (convention).
   const variants = info.variants ?? [];
   const jobDefinitions = variants.length
@@ -77,13 +88,13 @@ function validateTemplate(folder) {
   for (const relativePath of jobDefinitions) {
     const jobDefPath = path.join(dir, relativePath);
     if (!fs.existsSync(jobDefPath)) fail(folder, `Job definition file '${relativePath}' not found`);
-    validateJobDefinitionFile(folder, jobDefPath);
+    validateJobDefinitionFile(folder, jobDefPath, isGateway);
   }
 
   // benchmarks.json is optional; present only for templates with a benchmark.
   const benchmarksPath = path.join(dir, "benchmarks.json");
   if (fs.existsSync(benchmarksPath)) {
-    if (info.category.includes("LLM Gateway")) fail(folder, "LLM Gateway templates cannot contain benchmarks.json");
+    if (isGateway) fail(folder, "LLM Gateway templates cannot contain benchmarks.json");
     validateBenchmarksFile(folder, benchmarksPath, variants.map((variant) => variant.id));
   }
 

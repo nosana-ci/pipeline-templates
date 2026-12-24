@@ -104,16 +104,42 @@ A VRAM minimum alone cannot restrict a workload to a GPU architecture.
 
 1. From the repository root, run `npm ci`, `npm run validate` and `npm test`.
    The validator checks job structure. A misspelled metric can still pass.
-2. Open [Create deployment](https://deploy.nosana.com/deployments/create/).
-   Choose **Custom deployment** and click **Edit as JSON** in the **Container**
-   section. Paste the complete job definition and click **Save changes**.
-3. Check the deployment summary. For the example above, expect **Disk ≥ 50 GB**
-   and **RAM ≥ 16 GB** under Requirements, and GPUs with at least 8 GB of VRAM.
-   Check the matching host count. Zero matches can mean no available host
-   satisfies all the settings together.
-4. Repeat for each variant. Once the template is in the catalog, select it
-   and try changing a minimum. **Reset to recommended** should restore the
-   template value. You can verify these settings without starting a deployment.
+2. Connect the [Nosana MCP server](https://learn.nosana.com/mcp/intro.html)
+   to your AI assistant. In Claude Code, run this command, then use `/mcp` to
+   sign in:
+
+   ```sh
+   claude mcp add --transport http nosana https://api.nosana.com/mcp
+   ```
+
+3. Ask the assistant to validate the job definition, for example:
+
+   > Use the Nosana MCP to validate
+   > `templates/<template>/job-definition.json`. Don't create a deployment.
+
+   It should call `postDeploymentsValidate` and report `"valid": true`. This
+   checks the job against the live API without creating anything. It does not
+   check the names under `system_requirements`.
+4. Check the metric names and count matching hosts with the requirements API,
+   which the MCP server does not cover. It needs no API key:
+
+   ```sh
+   jq '{requirements: .meta.system_requirements}' templates/<template>/job-definition.json \
+     | curl -sS 'https://dashboard.k8s.prd.nosana.com/api/reservations/requirements' \
+         -H 'Content-Type: application/json' -d @- \
+     | jq '.nodes // .message'
+   ```
+
+   The result is the number of matching hosts. A misspelled key returns
+   `Unknown metric`. Zero means no host satisfies all the settings together.
+5. Repeat steps 3 and 4 for each variant's job definition. Once the template
+   is in the catalog, ask the assistant to fetch it with `getTemplatesById`
+   and check that every variant is listed. For templates with variants, the
+   response names each job definition file but leaves out its minimums.
+
+When you deploy through the MCP server, pass the minimums in the deployment's
+`requirements` field as well. It is separate from `meta.system_requirements`,
+which supplies the dashboard's defaults.
 
 The dashboard sends the user's final selections with the deployment.
 Updating a template leaves existing deployments unchanged.

@@ -131,3 +131,13 @@ export function formatZodError(error) {
   const path = issue.path.join(".") || "(root)";
   return `${path} - ${issue.message}`;
 }
+
+// LLM Gateway deployments get their key from the VLLM_API_KEY env var, and
+// client-manager's catalog loader rejects --api-key in an op's cmd, which blocks
+// the whole template refresh. Returns the ids of the offending ops. Only cmd is
+// checked: entrypoint wrappers may pass --api-key "$VLLM_API_KEY".
+export function findOpsWithApiKeyFlag(jobDefinition) {
+  return jobDefinition.ops
+    .filter((op) => [op.args?.cmd ?? []].flat().some((arg) => /(^|\s)--api-key(?=[\s=]|$)/.test(arg)))
+    .map((op) => op.id);
+}

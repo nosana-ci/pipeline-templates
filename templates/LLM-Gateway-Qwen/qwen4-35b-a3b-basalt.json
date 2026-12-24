@@ -3,8 +3,8 @@
   "type": "container",
   "global": {
     "variables": {
-      "MODEL_ALIAS": "qwen/qwen4-35b-a3b",
-      "MAX_CONTEXT": "131072",
+      "MODEL_ALIAS": "qwen/qwen4-35b-a3b-basalt",
+      "MAX_CONTEXT": "500000",
       "MAX_RUNNING": "4",
       "KV_CACHE": "int8"
     }
@@ -12,7 +12,9 @@
   "meta": {
     "trigger": "dashboard",
     "system_requirements": {
-      "vram_total_mb": 30720
+      "vram_total_mb": 30720,
+      "ram_gb": 30,
+      "disk_gb": 50
     }
   },
   "ops": [
