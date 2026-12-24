@@ -14,6 +14,12 @@
       "name": "Qwen4 35B A3B Balanced",
       "description": "Qwen4 35B A3B, Strata Balanced pack (22.6 GB), images on, on a 24 GB card",
       "job_definition": "job-definition-qwen4-35b-a3b-balanced.json"
+    },
+    {
+      "id": "deepseek-v4-1-flash-iq1-s",
+      "name": "DeepSeek V4.1 Flash 1214 IQ1_S",
+      "description": "DeepSeek V4.1 Flash (763B), GSQ-RCO 1.5-bit build, images on, 500K context, on a 96 GB card",
+      "job_definition": "job-definition-deepseek-v4-1-flash-iq1-s.json"
     }
   ]
 }
