@@ -4,6 +4,7 @@
   "icon": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Mistral_AI_logo_%282025%E2%80%93%29.svg",
   "category": [
     "LLM Gateway",
+    "vLLM",
     "LLM"
   ],
   "variants": [
@@ -13,10 +14,22 @@
       "job_definition": "mistral-5-nano-basalt-ada.json",
       "inference": {
         "model": "mistralai/mistral-5-nano",
-        "context_length": 131072,
+        "context_length": 500000,
         "max_output_tokens": 16384,
         "op": "server",
         "port": 8080
+      }
+    },
+    {
+      "id": "mistral-5-nano-mxfp4",
+      "name": "Mistral 5 Nano MXFP4",
+      "job_definition": "mistral-5-nano-mxfp4.json",
+      "inference": {
+        "model": "mistralai/mistral-5-nano-mxfp4",
+        "context_length": 500000,
+        "max_output_tokens": 16384,
+        "op": "server",
+        "port": 8000
       }
     }
   ]

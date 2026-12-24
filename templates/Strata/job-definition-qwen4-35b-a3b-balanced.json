@@ -20,12 +20,12 @@
       "type": "container/run",
       "id": "strata",
       "args": {
-        "image": "ghcr.io/niko1221/strata:0.2.33-cuda13",
+        "image": "ghcr.io/niko1221/strata:0.2.36-cuda13",
         "gpu": true,
         "env": {
           "FAMILY": "qwen4-35b-a3b",
           "MODEL": "%%global.variables.MODEL%%",
-          "API_KEY": "%%global.variables.VLLM_API_KEY%%",
+          "API_KEY": "%%global.variables.API_KEY%%",
           "VISION": "%%global.variables.VISION%%",
           "KV": "%%global.variables.KV%%",
           "PORT": "8080",

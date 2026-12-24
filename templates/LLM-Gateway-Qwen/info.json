@@ -21,8 +21,8 @@
       "name": "Qwen4 35B A3B Basalt",
       "job_definition": "qwen4-35b-a3b-basalt.json",
       "inference": {
-        "model": "qwen/qwen4-35b-a3b",
-        "context_length": 131072,
+        "model": "qwen/qwen4-35b-a3b-basalt",
+        "context_length": 500000,
         "max_output_tokens": 16384,
         "op": "server",
         "port": 8080
@@ -33,8 +33,8 @@
       "name": "Qwen4 35B A3B Basalt-Ada",
       "job_definition": "qwen4-35b-a3b-basalt-ada.json",
       "inference": {
-        "model": "qwen/qwen4-35b-a3b",
-        "context_length": 131072,
+        "model": "qwen/qwen4-35b-a3b-basalt-ada",
+        "context_length": 500000,
         "max_output_tokens": 16384,
         "op": "server",
         "port": 8080

@@ -74,14 +74,17 @@ a tuning pass at startup that the recipe turns off on Hopper and Blackwell.
 
 ## Qwen4 35B A3B Basalt
 
-The same model as `qwen/qwen4-35b-a3b`, served by [Basalt](../Basalt/) from its NVFP4 pack
-(`jesdga/Qwen4-35B-A3B-Basalt`, 34 GB) so that it fits a 32 GB RTX 5090. The job is the public
+The same model, listed separately as `qwen/qwen4-35b-a3b-basalt` and served by
+[Basalt](../Basalt/) from its NVFP4 pack (`jesdga/Qwen4-35B-A3B-Basalt`, 34 GB) so that it fits a
+32 GB RTX 5090. The job is the public
 Basalt template's Qwen4 variant with three changes for the gateway: the op is `server`, the alias
 is the catalog's model name, and the API key is required.
 
 **Hardware.** Basalt runs **only on Blackwell sm_120**: RTX 5090 or RTX PRO 6000, driver R580 or
 newer. `vram_total_mb` is 30720, which A6000, L40S, A100 and H100 cards also meet, and Basalt
-will not start on any of them. Enable this variant only on 5090 or Pro 6000 markets.
+will not start on any of them. Enable this variant only on 5090 or Pro 6000 markets. The job also
+asks for 30 GB of RAM, because long conversations can push experts off the card into system RAM,
+and 50 GB of free disk for the pack and the image.
 
 **API key.** vLLM reads `VLLM_API_KEY` from the environment by itself; Basalt does not, and takes
 its key only as a command-line flag. The entrypoint is therefore a one-line `/bin/sh` wrapper that
@@ -91,19 +94,25 @@ comes up without a key. `/health` stays open for the health check; `/v1/*` needs
 
 **Port.** Basalt serves on 8080, not 8000 like the vLLM variants; the catalog entry says so.
 
-**Capacity.** `MAX_RUNNING` is 4, not vLLM's 16: four requests run at once and the rest queue.
-Each can still use the whole 131,072-token context; the KV cache is int8 (about 11.8 KB a
-token) and grows with the conversations. On a 5090 one request decodes at about 370 to 420
-tokens/s and four together at about 800 tokens/s in total.
+**Capacity.** `MAX_RUNNING` is 4, not vLLM's 16: up to four requests run at once and the rest
+queue. Each can use the whole 500,000-token context. The KV cache is int8 (about 11.8 KB a
+token, so about 5.9 GB for one full conversation) and grows with the conversations. Four full
+ones would need about 24 GB, which a 5090 does not have beside the weights. Basalt grants fewer
+slots when the card cannot hold them; `engine.batch_slots_granted` in `/metrics` gives the number.
+
+At the earlier 131,072-token limit, all four slots were granted on a 5090, one request decoded
+at about 370 to 420 tokens/s and four together at about 800 tokens/s in total. The 500,000-token
+setting has not been measured.
 
 **Boot.** The 34 GB pack takes about 8 to 10 minutes to download on an uncached host, then
 loads in under a minute. `--health-loading 503` keeps `/health` at 503 until then.
 
 ## Qwen4 35B A3B Basalt-Ada
 
-The same model and NVFP4 pack as the Basalt variant above, served by
-[Basalt-Ada](../Basalt-Ada/), the fork of Basalt for Ada Lovelace cards, so that it runs on a
-24 GB RTX 4090. The op is `server`, the alias is the catalog's model name, and the key comes
+The same model and NVFP4 pack as the Basalt variant above, listed separately as
+`qwen/qwen4-35b-a3b-basalt-ada` because the dashboard approves each model name only once. It is
+served by [Basalt-Ada](../Basalt-Ada/), the fork of Basalt for Ada Lovelace cards, so that it runs
+on a 24 GB RTX 4090. The op is `server`, the alias is the catalog's model name, and the key comes
 from `VLLM_API_KEY` through the same one-line entrypoint wrapper.
 
 **Hardware.** Basalt-Ada runs **only on Ada Lovelace sm_89** (RTX 40-series), driver R580 or
@@ -114,14 +123,20 @@ variant only on 5090 or Pro 6000 markets.
 **Image.** `docker.io/djmbritt/basalt-ada:v0.10.0-ada.2`, built from
 `dockerfiles/Dockerfile.basalt-ada`: the project publishes release archives but no image.
 
-**Capacity.** `MAX_RUNNING` is 4. Every expert fits on the card (19.1 GiB used), and the KV
-cache is NVFP4 (about 7 KB a token) to leave room for four 131,072-token conversations. On a
-4090 one request decodes at about 240 to 340 tokens/s and four together at about 560 to 660
-tokens/s in total.
+**Capacity.** `MAX_RUNNING` is 4, and each request can use the whole 500,000-token context. The
+KV cache is NVFP4 (about 7 KB a token, so about 3.5 GB for one full conversation). The model
+takes 19.1 GiB of the card with every expert on it, which leaves room for about one full
+conversation; four would need about 14 GB. The job asks for 30 GB of RAM, because long
+conversations can push experts off the card into system RAM, and 50 GB of free disk for the
+pack and the image.
+
+At the earlier 131,072-token limit, one request decoded at about 240 to 340 tokens/s on a 4090
+and four together at about 560 to 660 tokens/s in total. The 500,000-token setting has not been
+measured.
 
 **Boot.** As the Basalt variant: the 34 GB pack downloads first, then loads in under a minute.
 
-**Tested.** This job ran on the NVIDIA 4090 market on 2026-12-21 with `VLLM_API_KEY` set in its
+**Tested.** This job ran at the 131,072-token limit on the NVIDIA 4090 market on 2026-12-21 with `VLLM_API_KEY` set in its
 environment: `/v1/*` returned 401 without the key, and chat, an image, a tool call and
 `/v1/messages` worked with it. That host was a power-limited one (its Nosana benchmark scores
 are about a third of other 4090 hosts') and decoded at 79 to 82 tokens/s, 190 over four; the

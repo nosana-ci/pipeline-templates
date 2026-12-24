@@ -1,0 +1,53 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "API_KEY": "change-me-strata-api-key",
+      "MODEL": "Compact",
+      "VISION": "on",
+      "DRAFTING": "mtp"
+    }
+  },
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 22528,
+      "ram_gb": 46,
+      "disk_gb": 60
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "strata",
+      "args": {
+        "image": "ghcr.io/niko1221/strata:0.2.36-cuda13",
+        "gpu": true,
+        "env": {
+          "FAMILY": "nemochonk",
+          "MODEL": "%%global.variables.MODEL%%",
+          "API_KEY": "%%global.variables.API_KEY%%",
+          "VISION": "%%global.variables.VISION%%",
+          "DRAFTING": "%%global.variables.DRAFTING%%",
+          "PORT": "8080",
+          "NVIDIA_DRIVER_CAPABILITIES": "compute,utility"
+        },
+        "expose": [
+          {
+            "port": 8080,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "mistral",
+  "name": "Mistral Models",
+  "category": ["Official", "API", "LLM", "Ollama"],
+  "icon": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Mistral_AI_logo_%282025%E2%80%93%29.svg",
+  "variants": [
+    {
+      "id": "5-nano",
+      "name": "Mistral 5 Nano (Preview)",
+      "description": "Mistral 5 Nano Preview 95B mixture-of-experts model (6.7B active) via Ollama, q4_K_M (53 GB, 128K context, Text). For 80 GB GPUs and up.",
+      "job_definition": "job-definition-5-nano.json"
+    }
+  ]
+}

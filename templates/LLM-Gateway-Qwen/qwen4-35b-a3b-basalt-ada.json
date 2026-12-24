@@ -3,8 +3,8 @@
   "type": "container",
   "global": {
     "variables": {
-      "MODEL_ALIAS": "qwen/qwen4-35b-a3b",
-      "MAX_CONTEXT": "131072",
+      "MODEL_ALIAS": "qwen/qwen4-35b-a3b-basalt-ada",
+      "MAX_CONTEXT": "500000",
       "MAX_RUNNING": "4",
       "KV_CACHE": "nvfp4"
     }
@@ -80,9 +80,7 @@
           {
             "type": "HF",
             "repo": "jesdga/Qwen4-35B-A3B-Basalt",
-            "files": [
-              "Qwen4-35B-A3B-NVFP4.basalt"
-            ],
+            "files": ["Qwen4-35B-A3B-NVFP4.basalt"],
             "target": "/models"
           }
         ]

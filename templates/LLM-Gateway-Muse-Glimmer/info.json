@@ -13,7 +13,7 @@
       "job_definition": "muse-glimmer-1-5-30b-basalt-ada.json",
       "inference": {
         "model": "meta/muse-glimmer-1.5-30b",
-        "context_length": 131072,
+        "context_length": 500000,
         "max_output_tokens": 16384,
         "op": "server",
         "port": 8080

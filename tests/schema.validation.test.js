@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { InfoSchema, BenchmarksSchema } from "../validation/schema.validation.js";
+import { findOpsWithApiKeyFlag, InfoSchema, BenchmarksSchema } from "../validation/schema.validation.js";
 
 const validInfo = {
   id: "x",
@@ -168,4 +168,14 @@ test("gateway metadata is confined to the reserved category and fits the context
   assert.equal(InfoSchema.safeParse({ ...validInfo, category: ["LLM Gateway"] }).success, false);
   assert.equal(InfoSchema.safeParse({ ...validInfo, category: ["LLM Gateway"], inference }).success, true);
   assert.equal(InfoSchema.safeParse({ ...validInfo, category: ["LLM Gateway"], inference: { ...inference, max_output_tokens: 2048 } }).success, false);
+});
+
+test("findOpsWithApiKeyFlag flags --api-key in cmd but not in an entrypoint wrapper", () => {
+  const find = (args) => findOpsWithApiKeyFlag({ ops: [{ id: "server", args }] });
+  assert.deepEqual(find({ cmd: ["serve", "--api-key", "VLLM_API_KEY"] }), ["server"]);
+  assert.deepEqual(find({ cmd: ["serve", "--api-key=secret"] }), ["server"]);
+  assert.deepEqual(find({ cmd: "vllm serve --api-key secret" }), ["server"]);
+  assert.deepEqual(find({ cmd: ["serve", "--api-key-file", "x"] }), []);
+  assert.deepEqual(find({ entrypoint: ["/bin/sh", "-c", 'exec basalt "$@" --api-key "$VLLM_API_KEY"'], cmd: ["serve"] }), []);
+  assert.deepEqual(find({}), []);
 });
