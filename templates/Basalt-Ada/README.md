@@ -2,7 +2,7 @@
 
 [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) is the NVIDIA Ada Lovelace (`sm_89`, RTX 40-series) fork of the [Basalt](https://github.com/jesdga95/basalt) inference engine, which itself runs only on Blackwell cards. It serves the same `.basalt` model packs on port 8080 with OpenAI and Anthropic compatible APIs and a built-in chat web UI. Mixture-of-experts models can keep the experts that do not fit on the card in system RAM.
 
-Use this template for an RTX 4090. For an RTX 5090 or RTX PRO 6000, use the [Basalt](../Basalt/README.md) template.
+Use this template for an RTX 4090. For an RTX 3090, use [Basalt-Ampere](../Basalt-Ampere/README.md). For an RTX 5090 or RTX PRO 6000, use [Basalt](../Basalt/README.md).
 
 ## Details
 

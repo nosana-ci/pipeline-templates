@@ -1,0 +1,83 @@
+# Basalt-Ampere (https://github.com/dunkman/Basalt-Ampere): the Basalt inference
+# engine built for NVIDIA Ampere cards (sm_86, RTX 3090 / A5000 / A6000 / A40).
+#
+# The project publishes no image, only release archives. This image is compiled
+# from a pinned commit instead of the newest archive (v0.11.0-ampere.2), because
+# that release misreads Mistral 5 Nano prompts of about 8,200 to 12,300 tokens on
+# a single sm_86 card (fixed in dunkman/Basalt-Ampere#120), and the same commits
+# read Muse Glimmer prompts about 2.7 times as fast (#121).
+#
+# Build (needs no GPU; a compile takes up to about 1 GB of RAM, so size JOBS to the machine):
+#   docker build -f dockerfiles/Dockerfile.basalt-ampere -t <repo>/basalt-ampere:v0.11.0-b85f4f1 .
+#
+# The entrypoint is the basalt binary, so the arguments are `basalt` arguments:
+#   docker run --gpus all -p 8080:8080 -v ./models:/models <image> \
+#     serve --model /models/<pack>.basalt --host 0.0.0.0 --api-key KEY
+#
+# The host needs an sm_86 Ampere GPU and an NVIDIA driver of the R580 branch or newer.
+
+# ------------------------------------------------------------------ build stage
+FROM nvidia/cuda:13.4.3-runtime-ubuntu24.04 AS builder
+
+# The compiler packages on top of the runtime image: a tenth of the -devel image.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates cmake cuda-cudart-dev-13-4 cuda-nvcc-13-4 cuda-nvtx-13-4 \
+        g++ git libcublas-dev-13-4 ninja-build python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PATH=/usr/local/cuda-13.4/bin:$PATH
+
+ARG BASALT_COMMIT=b85f4f1
+# Models compiled in: `all`, or a semicolon list of architecture ids (cmake/models.cmake).
+# qwen4exp: Qwen4 35B A3B. mistral5: Mistral 5 Nano. museglimmer: Muse Glimmer 1.5.
+ARG BASALT_MODELS="qwen4exp;mistral5;museglimmer"
+ARG CUDA_ARCH=86
+ARG JOBS=8
+
+WORKDIR /opt/basalt
+
+RUN git clone --filter=blob:none --no-checkout https://github.com/dunkman/Basalt-Ampere . \
+    && git checkout --detach "${BASALT_COMMIT}"
+
+RUN cmake -S . -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_CUDA_ARCHITECTURES="${CUDA_ARCH}" \
+        -DBASALT_MODELS="${BASALT_MODELS}" \
+        -DBASALT_PYTHON_ENV=OFF \
+        -DBASALT_CUDA_RUNPATH=OFF \
+    && cmake --build build -j "${JOBS}"
+
+# ----------------------------------------------------------------- final stage
+FROM nvidia/cuda:13.4.3-runtime-ubuntu24.04
+
+# python3 is what the venv's python points at; the FFmpeg libraries are loaded
+# at run time for video input.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates curl libavcodec60 libavformat60 libavutil58 libswscale7 python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
+
+WORKDIR /opt/basalt
+
+COPY --from=builder /opt/basalt/pyproject.toml /opt/basalt/uv.lock \
+     /opt/basalt/LICENSE /opt/basalt/THIRD_PARTY_LICENSES /opt/basalt/
+COPY --from=builder /opt/basalt/serve /opt/basalt/serve
+COPY --from=builder /opt/basalt/tools /opt/basalt/tools
+COPY --from=builder /opt/basalt/data /opt/basalt/data
+
+RUN UV_PYTHON=/usr/bin/python3 UV_PYTHON_DOWNLOADS=never uv sync --frozen --no-dev --no-cache \
+    && python3 -m compileall -q -j 0 --invalidation-mode unchecked-hash \
+        /opt/basalt/serve /opt/basalt/tools /opt/basalt/.venv/lib
+
+COPY --from=builder /opt/basalt/bin /opt/basalt/bin
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH=/opt/basalt/bin:$PATH
+
+EXPOSE 8080
+
+ENTRYPOINT ["basalt"]
