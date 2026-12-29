@@ -1,0 +1,44 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 8192,
+      "disk_gb": 30,
+      "ram_gb": 16
+    }
+  },
+  "global": {
+    "variables": {
+      "COORD_URL": "https://scdo.com.au/autoresearch-pool",
+      "WORKER_TOKEN": "",
+      "WORKER_ID": "nosana-diloco-worker",
+      "PAYOUT_ADDRESS": ""
+    }
+  },
+  "ops": [
+    {
+      "id": "scdo-diloco-worker",
+      "type": "container/run",
+      "args": {
+        "gpu": true,
+        "image": "docker.io/pytorch/pytorch:2.11.0-cuda12.8-cudnn9-runtime@sha256:eee11b3b3872a8c838e35ef48f08b2d5def2080902c7f666831310ca1a0ef2be",
+        "entrypoint": [
+          "/bin/bash",
+          "-lc"
+        ],
+        "cmd": [
+          "set -eu\n# Map the template placeholders onto the names diloco_worker.py reads.\nif [ -z \"${COORD_WORKER_TOKEN:-}\" ] && [ -n \"${WORKER_TOKEN:-}\" ]; then\n  export COORD_WORKER_TOKEN=\"$WORKER_TOKEN\"\nfi\nif [ -z \"${WORKER_PAYOUT_ADDRESS:-}\" ] && [ -n \"${PAYOUT_ADDRESS:-}\" ]; then\n  export WORKER_PAYOUT_ADDRESS=\"$PAYOUT_ADDRESS\"\nfi\nif [ -z \"${COORD_WORKER_TOKEN:-}\" ]; then\n  echo \"Set WORKER_TOKEN (worker token from the operator or SCDO Wallet) before starting.\" >&2\n  exit 1\nfi\nexport COORD_URL=\"${COORD_URL:-https://scdo.com.au/autoresearch-pool}\"\nexport WORKER_ID=\"${WORKER_ID:-diloco-worker}\"\nexport WORKER_OPERATOR=\"${WORKER_OPERATOR:-$WORKER_ID}\"\nif ! command -v git >/dev/null 2>&1; then\n  apt-get update\n  apt-get install -y --no-install-recommends git ca-certificates\n  rm -rf /var/lib/apt/lists/*\nfi\nif [ ! -d /opt/scdo-autoresearch-pool/.git ]; then\n  git clone --depth 1 --branch v1.1.0 https://github.com/SCDO-MEL/scdo-autoresearch-pool.git /opt/scdo-autoresearch-pool\nfi\ncd /opt/scdo-autoresearch-pool\npython -c \"import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())\"\nset -- python worker/diloco_worker.py --coord-url \"$COORD_URL\" --watch --device auto\nif [ -n \"${WORKER_PAYOUT_ADDRESS:-}\" ]; then\n  set -- \"$@\" --payout-address \"$WORKER_PAYOUT_ADDRESS\"\nfi\nexec \"$@\""
+        ],
+        "env": {
+          "NVIDIA_VISIBLE_DEVICES": "all",
+          "COORD_URL": "%%global.variables.COORD_URL%%",
+          "WORKER_TOKEN": "%%global.variables.WORKER_TOKEN%%",
+          "WORKER_ID": "%%global.variables.WORKER_ID%%",
+          "PAYOUT_ADDRESS": "%%global.variables.PAYOUT_ADDRESS%%"
+        }
+      }
+    }
+  ]
+}

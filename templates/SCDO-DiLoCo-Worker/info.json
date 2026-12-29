@@ -1,0 +1,9 @@
+{
+  "id": "scdo-diloco",
+  "name": "SCDO DiLoCo Worker",
+  "description": "Run an SCDO DiLoCo worker on a Nosana GPU. The job clones the public SCDO autoresearch pool and joins collaborative training rounds.",
+  "category": [
+    "LLM Fine-tuning"
+  ],
+  "icon": "https://avatars.githubusercontent.com/u/349168522?v=4"
+}
