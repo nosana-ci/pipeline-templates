@@ -1,0 +1,24 @@
+{
+  "id": "yolo26",
+  "name": "Ultralytics YOLO26",
+  "category": [
+    "New",
+    "API",
+    "Web UI"
+  ],
+  "icon": "https://avatars.githubusercontent.com/u/26833451?v=4",
+  "variants": [
+    {
+      "id": "api",
+      "name": "YOLO26 API",
+      "description": "Predict API for all 40 YOLO26 models: detection, segmentation, pose, OBB, depth, classification and OCR",
+      "job_definition": "job-definition-api.json"
+    },
+    {
+      "id": "web-ui",
+      "name": "YOLO26 Web UI",
+      "description": "Ultralytics' browser page for trying YOLO26 on images and videos",
+      "job_definition": "job-definition-web-ui.json"
+    }
+  ]
+}

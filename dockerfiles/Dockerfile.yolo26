@@ -1,0 +1,26 @@
+# Ultralytics YOLO26 (https://github.com/ultralytics/ultralytics) with the two
+# scripts of the YOLO26 template: server.py (HTTP API) and web_ui.py (browser page).
+#
+# Build (the context is the template folder, not the repository root):
+#   docker build -f dockerfiles/Dockerfile.yolo26 -t <repo>/yolo26:8.4.264-1 templates/YOLO26
+#
+# The tag is the Ultralytics version plus a build number. Raise the number when a
+# script changes, so a published tag always holds the same code.
+#
+# API on port 8000 (default):
+#   docker run --gpus all -p 8000:8000 -e API_KEY=KEY <image>
+# Web UI on port 8501:
+#   docker run --gpus all -p 8501:8501 <image> python /opt/yolo26/web_ui.py
+#
+# The host needs an NVIDIA driver of the R580 branch or newer (CUDA 13).
+FROM ultralytics/ultralytics:8.4.264
+
+COPY server.py web_ui.py /opt/yolo26/
+
+# Do not install missing Python packages while serving.
+ENV MODEL=yolo26x.pt \
+    YOLO_AUTOINSTALL=false
+
+EXPOSE 8000 8501
+
+CMD ["python", "/opt/yolo26/server.py"]
