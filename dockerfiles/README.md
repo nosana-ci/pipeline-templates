@@ -39,6 +39,7 @@ narrower host requirement than the cu128 image above.
 - `Dockerfile.comfyui` - ComfyUI for node-based image generation
 - `Dockerfile.whisper-asr` - OpenAI Whisper speech recognition API
 - `Dockerfile.basalt-ada` - Basalt-Ada LLM engine for Ada Lovelace cards (RTX 4090), from the project's release archive on a CUDA 13 runtime
+- `Dockerfile.yolo26` - Ultralytics YOLO26 API and web UI, on the official Ultralytics image (CUDA 13). Build it with `templates/YOLO26` as the context
 
 ## Building Images
 

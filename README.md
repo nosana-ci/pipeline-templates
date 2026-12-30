@@ -66,6 +66,7 @@ Read more about the [Nosana Builder Challenge](https://nosana.com/blog/nos_chall
 - [Strata](/templates/Strata/)
 - [Tensorflow Jupyter Notebook](/templates/Tensorflow-jupyter-notebook/)
 - [Ubuntu](/templates/ubuntu/)
+- [Ultralytics YOLO26](/templates/YOLO26/)
 - [Unsloth Studio](/templates/Unsloth/)
 - [VSCode Server](/templates/VScode-server/)
 - [Whisper ASR UI](/templates/Whisper-ASR/)

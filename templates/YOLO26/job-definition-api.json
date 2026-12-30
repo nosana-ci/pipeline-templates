@@ -1,0 +1,47 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "global": {
+    "variables": {
+      "MODEL": "yolo26x.pt",
+      "API_KEY": "change-me-yolo26"
+    }
+  },
+  "ops": [
+    {
+      "type": "container/run",
+      "id": "yolo26-api",
+      "args": {
+        "image": "docker.io/djmbritt/yolo26:8.4.264-1",
+        "gpu": true,
+        "env": {
+          "MODEL": "%%global.variables.MODEL%%",
+          "API_KEY": "%%global.variables.API_KEY%%"
+        },
+        "expose": [
+          {
+            "port": 8000,
+            "health_checks": [
+              {
+                "type": "http",
+                "path": "/health",
+                "method": "GET",
+                "expected_status": 200,
+                "continuous": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "trigger": "dashboard",
+    "system_requirements": {
+      "vram_total_mb": 8192,
+      "ram_gb": 8,
+      "disk_gb": 25,
+      "cuda_driver_version": "13.0"
+    }
+  }
+}
